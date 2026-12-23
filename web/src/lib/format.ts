@@ -1,4 +1,4 @@
-/** German formatting — mirrors the prototype's formatting branches exactly. */
+/** German number, time and date formatting. */
 
 const nf2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const nf1 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
@@ -6,6 +6,12 @@ const nf1 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 /** "0,52" (clamped at 0, always 2 decimals). */
 export function fmtP(v: number): string {
   return nf2.format(Math.max(0, v || 0));
+}
+
+/** "0,7" — always one decimal, for factors and limits. */
+const nfDec = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export function fmtDec(v: number): string {
+  return nfDec.format(v);
 }
 
 /** "500" / "5,4" — one decimal max. */
@@ -44,4 +50,22 @@ export function fmtDur(ms: number): string {
   if (h <= 0) return `${mm} min`;
   if (mm === 0) return `${h} h`;
   return `${h} h ${mm} min`;
+}
+
+/** "morgen" / "übermorgen" / "Do." when `ms` falls on a later calendar day than `now`, else "". */
+export function fmtDayHint(ms: number, now: number): string {
+  const day = (t: number) => {
+    const d = new Date(t);
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+  };
+  const diff = day(ms) - day(now);
+  if (diff <= 0) return '';
+  if (diff === 1) return 'morgen';
+  if (diff === 2) return 'übermorgen';
+  return new Date(ms).toLocaleDateString('de-DE', { weekday: 'long' });
+}
+
+/** "1 Drink" / "3 Drinks" */
+export function count(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
 }

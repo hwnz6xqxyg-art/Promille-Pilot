@@ -9,14 +9,9 @@
 import type { Store } from '../state/store';
 import { qs, setText } from '../lib/dom';
 import { fmtN1, fmtDrinkDetail } from '../lib/format';
+import { ABV_MAX, ABV_MIN, stepAbv, stepVolume, VOL_MAX, VOL_MIN } from '../lib/steps';
 
 const EMOJIS = ['🍺', '🍷', '🍸', '🍹', '🥃', '🍾', '🥂', '🍶', '🧉', '🍻', '🌾', '🍋', '☕', '🥤', '🧃'];
-const VOL_MIN = 10;
-const VOL_MAX = 2000;
-const ABV_MIN = 0.5;
-const ABV_MAX = 60;
-const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
-
 export type CustomMode = 'create' | 'edit';
 
 export class CreatePanel {
@@ -58,10 +53,10 @@ export class CreatePanel {
       this.emojiBtns.set(emoji, btn);
     }
 
-    this.volMinus.addEventListener('click', () => this.stepVol(-50));
-    this.volPlus.addEventListener('click', () => this.stepVol(50));
-    this.abvMinus.addEventListener('click', () => this.stepAbv(-0.5));
-    this.abvPlus.addEventListener('click', () => this.stepAbv(0.5));
+    this.volMinus.addEventListener('click', () => this.stepVol(-1));
+    this.volPlus.addEventListener('click', () => this.stepVol(1));
+    this.abvMinus.addEventListener('click', () => this.stepAbv(-1));
+    this.abvPlus.addEventListener('click', () => this.stepAbv(1));
 
     this.nameInput.addEventListener('input', () => this.syncSaveEnabled());
     this.nameInput.addEventListener('keydown', (e) => {
@@ -89,7 +84,7 @@ export class CreatePanel {
         this.vol = d.vol;
         this.abv = d.abv;
         this.nameInput.value = d.name;
-        setText(this.title, 'Getränk bearbeiten');
+        setText(this.title, 'Eigenen Drink bearbeiten');
         this.deleteBtn.hidden = false;
       }
     } else {
@@ -98,7 +93,7 @@ export class CreatePanel {
       this.vol = 200;
       this.abv = 10;
       this.nameInput.value = '';
-      setText(this.title, 'Eigenes Getränk');
+      setText(this.title, 'Eigener Drink');
       this.deleteBtn.hidden = true;
     }
     this.syncEmoji();
@@ -114,19 +109,20 @@ export class CreatePanel {
   private save(): void {
     const name = this.nameInput.value.trim();
     if (!name) return;
+    this.nameInput.blur(); // closes the keyboard with the form
     const fields = { e: this.e, name, detail: fmtDrinkDetail(this.vol, this.abv), vol: this.vol, abv: this.abv };
     if (this.editingId) this.store.updateCustomDrink(this.editingId, fields);
     else this.store.addCustomDrink(fields);
     this.onDone();
   }
 
-  private stepVol(delta: number): void {
-    this.vol = clamp(Math.round((this.vol + delta) / 10) * 10, VOL_MIN, VOL_MAX);
+  private stepVol(dir: 1 | -1): void {
+    this.vol = stepVolume(this.vol, dir);
     this.syncSteppers();
   }
 
-  private stepAbv(delta: number): void {
-    this.abv = clamp(Math.round((this.abv + delta) * 10) / 10, ABV_MIN, ABV_MAX);
+  private stepAbv(dir: 1 | -1): void {
+    this.abv = stepAbv(this.abv, dir);
     this.syncSteppers();
   }
 

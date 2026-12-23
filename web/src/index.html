@@ -18,292 +18,359 @@
 </head>
 <body>
   <div id="app" class="app">
-    <!-- Header -->
-    <div class="header">
+    <div id="sky" class="sky" aria-hidden="true"></div>
+
+    <header class="header">
       <h1 id="title" class="title num">Guten Abend</h1>
-      <div class="header-right">
-        <button id="profileBtn" class="icon-btn" data-press="icon" aria-label="Profil öffnen">
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="6" r="3.4" fill="rgba(255,255,255,0.85)"/><path d="M2.2 16.5c.9-3.4 3.7-5.1 6.8-5.1s5.9 1.7 6.8 5.1z" fill="rgba(255,255,255,0.85)"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="caption">Nur Schätzung — keine Fahrentscheidung.</div>
-
-    <!-- Editing-a-past-evening banner (hidden unless a session is reopened) -->
-    <div id="editBanner" class="edit-banner" role="status" hidden>
-      <div class="edit-banner-text">
-        <span class="edit-banner-title">Vergangener Abend</span>
-        <span id="editBannerDate" class="edit-banner-date num"></span>
-      </div>
-      <button id="editBannerDone" class="edit-done" type="button">Fertig</button>
-    </div>
-
-    <!-- Hero card -->
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <div class="section-label">UNTER DEINEM LIMIT AB</div>
-        <div id="bacPill" class="bac-pill num" aria-live="off">0,00&nbsp;‰</div>
-      </div>
-      <div id="heroTime" class="hero-time num">—</div>
-      <div id="heroSub" class="hero-sub">Füg ein Getränk hinzu.</div>
-      <button id="fcToggle" class="fc-toggle" type="button" aria-expanded="false" aria-controls="fcRows">
-        <span>Alle Grenzwerte</span>
-        <svg class="fc-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="betaTag" class="beta-tag" hidden>Beta</span>
+      <button id="settingsBtn" class="icon-btn" type="button" data-press="icon" aria-label="Profil und Infos">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
       </button>
-      <div id="fcRows" class="fc-rows" hidden></div>
-    </section>
+    </header>
 
-    <!-- Chart (front) / drink history (back) — flippable card -->
-    <section class="flip-card" id="flipCard">
-      <div class="flip-inner" id="flipInner">
-      <div class="flip-face flip-front" id="flipFront">
-      <div class="chart-head">
-        <span class="section-label">VERLAUF</span>
-        <button class="flip-btn" data-flip type="button" aria-label="Getränke anzeigen">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
-        </button>
+    <!-- ===== Jetzt ===== -->
+    <main id="panel-jetzt" class="panel" role="tabpanel" aria-labelledby="tab-jetzt">
+      <section class="hero" aria-label="Aktuelle Schätzung">
+        <div class="hero-level">
+          <div class="hero-label">jetzt geschätzt</div>
+          <div class="hero-value num"><span id="bacValue">0,00</span><small>‰</small></div>
+          <div class="hero-status" aria-live="polite">
+            <b id="statusWord"></b>
+            <span id="statusDetail" class="num"></span>
+          </div>
+        </div>
+        <div id="pilot" class="hero-pilot"></div>
+      </section>
+
+      <div class="bubble">
+        <p id="bubbleText" aria-live="polite"></p>
+        <div id="nudge" class="nudge" hidden>
+          <p id="nudgeText"></p>
+          <div class="nudge-actions">
+            <button id="nudgeWater" class="btn btn-water" type="button">💧 Glas Wasser notieren</button>
+            <button id="nudgeLater" class="btn btn-paper" type="button">Später</button>
+          </div>
+        </div>
       </div>
-      <div id="chartBody" hidden>
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 370 232" role="img" aria-label="Promilleverlauf">
+
+      <section id="forecast" class="forecast" aria-label="Prognose" hidden>
+        <div class="tiles">
+          <div id="tileLimit" class="tile"><span class="tile-label"></span><b class="tile-main num"></b><span class="tile-sub num"></span></div>
+          <div id="tileSober" class="tile"><span class="tile-label">geschätzt 0,0&nbsp;‰</span><b class="tile-main num"></b><span class="tile-sub num"></span></div>
+        </div>
+        <button id="fcToggle" class="fc-toggle" type="button" aria-expanded="false" aria-controls="fcRows">
+          <span>Alle Grenzwerte</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div id="fcRows" class="fc-rows" hidden></div>
+      </section>
+      <p class="disclaimer">Nur Schätzung. Nie Grundlage fürs Fahren.</p>
+
+      <section class="quick" aria-labelledby="quickTitle">
+        <h2 id="quickTitle" class="section-title">Schnell notieren</h2>
+        <div id="quickDrinks" class="quick-row"></div>
+        <div class="quick-row is-two">
+          <button id="quickWater" class="quick-wide is-water" type="button" data-press="button"><span aria-hidden="true">💧</span>Wasser</button>
+          <button id="quickMore" class="quick-wide" type="button" data-press="button" aria-haspopup="dialog">Mehr Drinks</button>
+        </div>
+      </section>
+
+      <section id="preflight" class="card preflight" aria-labelledby="preflightTitle">
+        <h2 id="preflightTitle" class="section-title">Check vor dem Start</h2>
+        <ul>
+          <li><b>Was gegessen?</b> Leerer Magen ist ein schlechter Co-Pilot.</li>
+          <li><b>Wasser in Reichweite?</b> Zwischen zwei Drinks passt immer eins.</li>
+          <li><b>Heimweg geklärt?</b> Bahn, Taxi oder jemand, der nüchtern bleibt.</li>
+        </ul>
+      </section>
+
+      <section id="logCard" class="card log-card" aria-labelledby="logTitle" hidden>
+        <div class="card-head"><h2 id="logTitle" class="section-title">Heute notiert</h2><span id="logCount" class="card-meta num"></span></div>
+        <div id="logList" class="log-list"></div>
+        <div class="card-foot">
+          <button id="closeSession" class="btn btn-quiet" type="button">Abend abschließen</button>
+          <button id="clearAll" class="btn btn-quiet is-danger" type="button">Alle löschen</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== Verlauf ===== -->
+    <main id="panel-verlauf" class="panel" role="tabpanel" aria-labelledby="tab-verlauf" hidden>
+      <div id="chartEmpty" class="empty">
+        <div class="empty-pilot sky-ready"><div id="verlaufPilot"></div></div>
+        <h2>Noch keine Flugkurve</h2>
+        <p>Sobald du auf „Jetzt“ etwas notierst, zeichne ich hier mit.</p>
+      </div>
+      <section id="chartBody" class="card chart-card" aria-label="Promilleverlauf" hidden>
+        <div id="scrubReadout" class="readout">
+          <div id="scrubWhen" class="readout-when num"></div>
+          <div class="readout-value num"><span id="scrubValue">0,00</span><small>‰ geschätzt</small></div>
+        </div>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 370 272" role="img" aria-label="Promilleverlauf">
           <defs>
             <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="rgba(0,122,255,0.28)"></stop>
-              <stop offset="1" stop-color="rgba(0,122,255,0)"></stop>
+              <stop offset="0" stop-color="#6fc3ff" stop-opacity=".42"></stop>
+              <stop offset="1" stop-color="#6fc3ff" stop-opacity="0"></stop>
             </linearGradient>
           </defs>
+          <g id="chartHours"></g>
           <path id="chartArea" d="" fill="url(#chartGrad)"></path>
-          <line id="chartLimitLine" x1="36" x2="356" y1="100" y2="100" stroke="#ff3b30" stroke-width="1.3" stroke-dasharray="5 4" opacity="0.75"></line>
-          <text id="chartLimitLabel" class="num" x="40" y="94" fill="#ff3b30" font-size="10" font-weight="700"></text>
-          <path id="chartCurve" d="" fill="none" stroke="#007aff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+          <line x1="18" x2="352" y1="196" y2="196" class="chart-base"></line>
+          <line id="chartLimitLine" x1="18" x2="352" y1="100" y2="100" class="chart-limit"></line>
+          <path id="chartCurve" d="" class="chart-curve"></path>
           <g id="chartMarks"></g>
-          <line id="chartNowLine" x1="36" x2="36" y1="16" y2="196" stroke="rgba(60,60,67,0.35)" stroke-width="1" stroke-dasharray="2 3"></line>
-          <circle id="chartNowDot" cx="36" cy="196" r="7" fill="#fff" stroke="#34c759" stroke-width="3.5"></circle>
-          <text id="chartT0" class="num" x="36" y="222" fill="rgba(60,60,67,0.55)" font-size="11"></text>
-          <text id="chartT1" class="num" x="356" y="222" fill="rgba(60,60,67,0.55)" font-size="11" text-anchor="end"></text>
+          <text id="chartLimitLabel" class="chart-limit-label num" text-anchor="end"></text>
+          <line id="chartNowLine" x1="18" x2="18" y1="16" y2="196" class="chart-now"></line>
+          <circle id="chartNowDot" cx="18" cy="196" r="7.5" class="chart-dot"></circle>
         </svg>
-        <div id="scrubCard" class="scrub-inner">
-          <div class="scrub-head">
-            <span class="section-label">ZEIT</span>
-            <button id="pillLabel" class="pill-label num" type="button" aria-label="Zeit auf Jetzt zurücksetzen">Jetzt</button>
-          </div>
-          <div class="tick-wrap" aria-hidden="true">
-            <div id="tickStrip" class="tick-strip"></div>
-            <div class="tick-needle"></div>
-          </div>
-          <div class="scrub-hint">Ziehen, um vor- oder zurückzublicken.</div>
+        <div id="tickWrap" class="tick-wrap" aria-hidden="true">
+          <div id="tickStrip" class="tick-strip"></div>
+          <div class="tick-needle"></div>
         </div>
-      </div>
-      <div id="chartEmpty" class="chart-empty">
-        <div class="chart-empty-title">Noch keine Kurve</div>
-        <div class="chart-empty-sub">Füg ein Getränk hinzu — dein Verlauf erscheint hier.</div>
-      </div>
-      </div><!-- /flip-front -->
-
-      <div class="flip-face flip-back" id="flipBack" aria-hidden="true">
-        <div class="drinks-head">
-          <span class="section-label">GETRÄNKE</span>
-          <button class="flip-btn" data-flip type="button" aria-label="Verlauf anzeigen">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M19 8.5l-5 5-3-3-3.5 3.5"/></svg>
-          </button>
+        <div class="scrub-buttons" role="group" aria-label="Zeitpunkt wählen">
+          <button id="scrubBack" class="btn btn-quiet num" type="button" aria-label="15 Minuten zurück">−15 min</button>
+          <button id="scrubNow" class="btn btn-quiet" type="button">Jetzt</button>
+          <button id="scrubAhead" class="btn btn-quiet num" type="button" aria-label="15 Minuten vor">+15 min</button>
         </div>
-        <div id="drinkEmpty" class="drinks-empty">Noch keine Getränke — unten rechts hinzufügen.</div>
-        <div id="drinkList" class="drink-list"></div>
-        <button id="btnCloseSession" class="close-session" type="button" hidden>Abend abschließen</button>
-        <button id="btnClearAll" class="clear-all" type="button" hidden>Alle löschen</button>
-      </div><!-- /flip-back -->
-      </div><!-- /flip-inner -->
-    </section>
+        <p class="hint">Zieh über Kurve oder Skala, um vor- und zurückzublicken. Die Tropfen sind dein Wasser, es verändert die Kurve nicht.</p>
+      </section>
+      <p class="disclaimer">Nur Schätzung. Nie Grundlage fürs Fahren.</p>
+    </main>
 
-    <div class="footer">Widmark + Seidl · 100&nbsp;% Anrechnung, Abbau 0,1&nbsp;‰/h (konservativ) · Kein Medizinprodukt. Sicher ist nur 0,0&nbsp;‰.</div>
+    <!-- ===== Rückblick ===== -->
+    <main id="panel-rueckblick" class="panel" role="tabpanel" aria-labelledby="tab-rueckblick" hidden>
+      <div id="recapView">
+        <article id="logbook" class="logbook" aria-labelledby="lbTitle">
+          <div id="recapPilot" class="logbook-pilot"></div>
+          <div class="logbook-top">
+            <h2 id="lbTitle">Dein Logbuch</h2>
+            <div id="lbDate" class="logbook-date"></div>
+            <div class="logbook-route num">
+              <div><b id="lbFrom"></b><span>erster Drink</span></div>
+              <svg width="58" height="24" viewBox="0 0 58 24" aria-hidden="true"><path d="M2 12H56" stroke="currentColor" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".5"/><path d="M38 12c0-1.3-1.1-1.8-2.4-1.800h-5L25 2h-3l2.6 8.200h-4.400L18 7.500h-2l1.2 4.5-1.2 4.500h2l2.2-2.700h4.400L22 22h3l5.6-8.200h5c1.3 0 2.4-.5 2.4-1.800z" fill="currentColor"/></svg>
+              <div class="is-right"><b id="lbTo"></b><span>letzter Drink</span></div>
+            </div>
+          </div>
+          <svg class="logbook-curve" viewBox="0 0 300 76" preserveAspectRatio="none" aria-hidden="true">
+            <path id="lbArea" d=""></path><path id="lbCurve" d=""></path><g id="lbWaterMarks"></g>
+          </svg>
+          <dl class="logbook-facts num">
+            <div><dt>Drinks</dt><dd id="lbDrinks"></dd></div>
+            <div><dt>Wasser</dt><dd id="lbWater"></dd></div>
+            <div><dt>Höchstwert, geschätzt</dt><dd id="lbPeak"></dd></div>
+            <div><dt>0,0&nbsp;‰, geschätzt ab</dt><dd><span id="lbSober"></span> <small id="lbSoberSub"></small></dd></div>
+          </dl>
+          <p id="lbRemark" class="logbook-remark"></p>
+          <details class="logbook-more"><summary>Alle Einträge <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div id="lbEntries"></div></details>
+          <div id="lbActions" class="btn-row"></div>
+        </article>
+
+        <div id="recapEmpty" class="empty">
+          <div class="empty-pilot sky-landed"><div id="recapEmptyPilot"></div></div>
+          <h2>Das Logbuch ist noch leer</h2>
+          <p>Am Morgen danach findest du hier deinen Abend: Drinks, Wasser und wann du geschätzt wieder bei 0,0&nbsp;‰ warst.</p>
+        </div>
+
+        <section id="recapRunning" class="card running" hidden>
+          <p>Dein aktueller Abend läuft noch. Er landet von selbst hier, sobald er 12&nbsp;Stunden her ist und du geschätzt bei 0,0&nbsp;‰ bist.</p>
+          <button id="recapClose" class="btn btn-quiet" type="button">Jetzt abschließen</button>
+        </section>
+
+        <section id="olderCard" class="card" aria-labelledby="olderTitle" hidden>
+          <div class="card-head"><h2 id="olderTitle" class="section-title">Frühere Abende</h2></div>
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </div>
+
+      <section id="editView" class="card edit-view" aria-labelledby="editViewTitle" hidden>
+        <div class="card-head"><h2 id="editViewTitle" class="section-title">Abend bearbeiten</h2><span id="editViewDate" class="card-meta num"></span></div>
+        <p id="editViewPeak" class="edit-peak num"></p>
+        <div id="editLog" class="log-list"></div>
+        <div class="btn-row">
+          <button id="editAdd" class="btn btn-quiet" type="button" aria-haspopup="dialog">Nachtragen</button>
+          <button id="editFinish" class="btn btn-primary" type="button">Fertig</button>
+        </div>
+      </section>
+      <p class="disclaimer">Alle Werte sind Schätzungen. Müdigkeit und Restalkohol zählen auch am Morgen.</p>
+    </main>
   </div>
 
-  <!-- FAB + quick-add palette (long-press) -->
-  <button id="fab" class="fab" data-press="fab" aria-label="Getränk hinzufügen" aria-haspopup="menu">
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
-  </button>
-  <!-- Recent-drink bubbles are generated by QuickAdd; only "Mehr" is static here. -->
-  <div id="quickPalette" class="quick-palette" role="menu" aria-label="Schnell hinzufügen" hidden>
-    <button id="quickMore" class="quick-bubble" role="menuitem" type="button" aria-label="Alle Getränke anzeigen">
-      <span class="quick-emoji quick-more-glyph">⋯</span><span class="quick-label">Mehr</span>
-    </button>
+  <!-- Ad area (see platform/ads.ts) — stays hidden until ads-policy.ts allows ads. -->
+  <div id="adSlot" class="ad-slot" hidden></div>
+
+  <div id="toast" class="toast">
+    <span id="toastText" role="status"></span>
+    <button id="toastAction" type="button"></button>
+    <i aria-hidden="true"></i>
   </div>
 
-  <!-- Add-drink sheet — two views: browse the list, or create/edit a custom drink -->
+  <nav id="tabbar" class="tabbar" aria-label="Bereiche">
+    <div class="tabbar-inner" role="tablist">
+      <button id="tab-jetzt" class="tab" role="tab" type="button" aria-controls="panel-jetzt">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 18a9 9 0 1 1 15 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.3" fill="currentColor"/></svg>
+        <span>Jetzt</span>
+      </button>
+      <button id="tab-verlauf" class="tab" role="tab" type="button" aria-controls="panel-verlauf">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M3 16c4 0 4.5-10 8.5-10S16 14 21 15"/></svg>
+        <span>Verlauf</span>
+      </button>
+      <button id="tab-rueckblick" class="tab" role="tab" type="button" aria-controls="panel-rueckblick">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/><path d="M9.5 8h5.5"/></svg>
+        <span>Rückblick</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Add sheet — two views: browse the list, or create/edit an own drink -->
   <div id="backdrop" class="backdrop"></div>
-  <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Getränk hinzufügen">
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheet-handle" aria-hidden="true"></div>
     <div class="sheet-view sheet-browse">
       <div class="sheet-head">
-        <div class="sheet-title">Getränk hinzufügen</div>
-        <div class="ago-stepper">
-          <button id="agoMinus" class="ago-btn" data-press="icon" aria-label="15 Minuten früher">−</button>
-          <div id="agoLabel" class="ago-label num">jetzt</div>
-          <button id="agoPlus" class="ago-btn" data-press="icon" aria-label="15 Minuten später">+</button>
+        <h2 id="sheetTitle" class="sheet-title" tabindex="-1">Was gab’s?</h2>
+        <button id="sheetClose" class="icon-btn" type="button" aria-label="Schließen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="edit-row">
+        <span class="edit-label">Wann?</span>
+        <div class="stepper">
+          <button id="agoMinus" class="step-btn" type="button" aria-label="15 Minuten früher">−</button>
+          <output id="agoLabel" class="step-value num" aria-live="polite">–</output>
+          <button id="agoPlus" class="step-btn" type="button" aria-label="15 Minuten später">+</button>
         </div>
       </div>
-      <div id="presetList" class="preset-list"></div>
+      <div id="presetList" class="preset-list sheet-scroll"></div>
     </div>
     <div class="sheet-view sheet-create">
-      <div class="create-head">
-        <button id="customBack" class="sheet-back" data-press="icon" type="button" aria-label="Zurück">
+      <div class="sheet-head">
+        <button id="customBack" class="icon-btn" type="button" aria-label="Zurück">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
-        <div id="customTitle" class="sheet-title">Eigenes Getränk</div>
+        <h2 id="customTitle" class="sheet-title">Eigener Drink</h2>
       </div>
-      <div id="customEmojiGrid" class="emoji-grid" role="radiogroup" aria-label="Symbol"></div>
-      <input id="customName" class="custom-input" type="text" maxlength="24" enterkeyhint="done"
-             autocomplete="off" autocapitalize="words" aria-label="Name" placeholder="Name (z. B. Espresso Martini)">
-      <div class="edit-row">
+      <div class="sheet-scroll">
+        <input id="customName" class="text-input" type="text" maxlength="24" enterkeyhint="done"
+               autocomplete="off" autocapitalize="words" aria-label="Name" placeholder="Name, z. B. Espresso Martini">
+        <div id="customEmojiGrid" class="emoji-grid" role="radiogroup" aria-label="Symbol"></div>
+        <div class="edit-row">
         <span class="edit-label">Menge</span>
-        <div class="ago-stepper">
-          <button id="customVolMinus" class="ago-btn" data-press="icon" aria-label="50 Milliliter weniger">−</button>
-          <div id="customVolLabel" class="ago-label num">–</div>
-          <button id="customVolPlus" class="ago-btn" data-press="icon" aria-label="50 Milliliter mehr">+</button>
+        <div class="stepper">
+          <button id="customVolMinus" class="step-btn" type="button" aria-label="Weniger">−</button>
+          <output id="customVolLabel" class="step-value num" aria-live="polite">–</output>
+          <button id="customVolPlus" class="step-btn" type="button" aria-label="Mehr">+</button>
         </div>
       </div>
-      <div class="edit-row">
+        <div class="edit-row">
         <span class="edit-label">Stärke</span>
-        <div class="ago-stepper">
-          <button id="customAbvMinus" class="ago-btn" data-press="icon" aria-label="0,5 Prozent weniger">−</button>
-          <div id="customAbvLabel" class="ago-label num">–</div>
-          <button id="customAbvPlus" class="ago-btn" data-press="icon" aria-label="0,5 Prozent mehr">+</button>
+        <div class="stepper">
+          <button id="customAbvMinus" class="step-btn" type="button" aria-label="Schwächer">−</button>
+          <output id="customAbvLabel" class="step-value num" aria-live="polite">–</output>
+          <button id="customAbvPlus" class="step-btn" type="button" aria-label="Stärker">+</button>
         </div>
       </div>
-      <div class="edit-actions">
-        <button id="customDelete" class="confirm-btn is-danger" type="button" hidden>Löschen</button>
-        <button id="customSave" class="confirm-btn is-primary" type="button">Speichern</button>
+      </div>
+      <div class="btn-row">
+        <button id="customDelete" class="btn btn-quiet is-danger" type="button" hidden>Löschen</button>
+        <button id="customSave" class="btn btn-primary" type="button">Speichern</button>
       </div>
     </div>
   </div>
 
-  <!-- Edit-drink sheet -->
+  <!-- Edit sheet -->
   <div id="editBackdrop" class="backdrop"></div>
-  <div id="editSheet" class="sheet" role="dialog" aria-modal="true" aria-label="Getränk bearbeiten">
+  <div id="editSheet" class="sheet" role="dialog" aria-modal="true" aria-label="Drink bearbeiten">
     <div class="sheet-handle" aria-hidden="true"></div>
     <div class="sheet-head">
-      <div class="sheet-title">Getränk bearbeiten</div>
-      <div class="ago-stepper">
-        <button id="editTimeMinus" class="ago-btn" data-press="icon" aria-label="15 Minuten früher">−</button>
-        <div id="editTimeLabel" class="ago-label num">–</div>
-        <button id="editTimePlus" class="ago-btn" data-press="icon" aria-label="15 Minuten später">+</button>
-      </div>
-    </div>
-    <div class="edit-current"><span id="editEmoji" class="edit-emoji">🍺</span><span id="editName" class="edit-name">Bier</span></div>
-    <div class="edit-row">
-      <span class="edit-label">Menge</span>
-      <div class="ago-stepper">
-        <button id="editVolMinus" class="ago-btn" data-press="icon" aria-label="50 Milliliter weniger">−</button>
-        <div id="editVolLabel" class="ago-label num">–</div>
-        <button id="editVolPlus" class="ago-btn" data-press="icon" aria-label="50 Milliliter mehr">+</button>
-      </div>
+      <h2 class="sheet-title"><span id="editEmoji">🍺</span> <span id="editName">Bier</span></h2>
     </div>
     <div class="edit-row">
-      <span class="edit-label">Stärke</span>
-      <div class="ago-stepper">
-        <button id="editAbvMinus" class="ago-btn" data-press="icon" aria-label="0,5 Prozent weniger">−</button>
-        <div id="editAbvLabel" class="ago-label num">–</div>
-        <button id="editAbvPlus" class="ago-btn" data-press="icon" aria-label="0,5 Prozent mehr">+</button>
+        <span class="edit-label">Uhrzeit</span>
+        <div class="stepper">
+          <button id="editTimeMinus" class="step-btn" type="button" aria-label="15 Minuten früher">−</button>
+          <output id="editTimeLabel" class="step-value num" aria-live="polite">–</output>
+          <button id="editTimePlus" class="step-btn" type="button" aria-label="15 Minuten später">+</button>
+        </div>
       </div>
-    </div>
-    <div class="edit-swap-label">Als anderes Getränk</div>
-    <div id="editPresetList" class="preset-list edit-preset-list"></div>
-    <div class="edit-actions">
-      <button id="editDelete" class="confirm-btn is-danger" type="button">Löschen</button>
-      <button id="editDone" class="confirm-btn is-primary" type="button">Fertig</button>
+    <div class="edit-row">
+        <span class="edit-label">Menge</span>
+        <div class="stepper">
+          <button id="editVolMinus" class="step-btn" type="button" aria-label="Weniger">−</button>
+          <output id="editVolLabel" class="step-value num" aria-live="polite">–</output>
+          <button id="editVolPlus" class="step-btn" type="button" aria-label="Mehr">+</button>
+        </div>
+      </div>
+    <div class="edit-row">
+        <span class="edit-label">Stärke</span>
+        <div class="stepper">
+          <button id="editAbvMinus" class="step-btn" type="button" aria-label="Schwächer">−</button>
+          <output id="editAbvLabel" class="step-value num" aria-live="polite">–</output>
+          <button id="editAbvPlus" class="step-btn" type="button" aria-label="Stärker">+</button>
+        </div>
+      </div>
+    <div class="group-label">War doch was anderes?</div>
+    <div id="editPresetList" class="preset-group sheet-scroll"></div>
+    <div class="btn-row">
+      <button id="editDelete" class="btn btn-quiet is-danger" type="button">Löschen</button>
+      <button id="editDone" class="btn btn-primary" type="button">Fertig</button>
     </div>
   </div>
 
-  <!-- Confirm: clear all drinks -->
-  <div id="confirmBackdrop" class="backdrop confirm-backdrop"></div>
+  <!-- Profile + info -->
+  <div id="settings" class="cover" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="cover-inner">
+      <div class="cover-head">
+        <h2 id="settingsTitle" class="title" tabindex="-1">Dein Profil</h2>
+        <button id="settingsClose" class="icon-btn" type="button" aria-label="Schließen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      </div>
+      <section class="card controls" id="setBody"></section>
+      <section class="card controls" id="setLimit"></section>
+      <h2 class="section-title is-outside">Info</h2>
+      <section class="card" id="infoList"></section>
+      <button id="adPrivacy" class="btn btn-quiet is-block" type="button" hidden>Werbe-Datenschutz</button>
+      <p class="disclaimer is-strong">Nur Schätzung. Kein Medizinprodukt, misst nicht den echten Blutalkohol. Niemals zur Entscheidung verwenden, ob du fährst. Im Zweifel: nicht fahren.</p>
+      <button id="settingsDone" class="btn btn-primary is-block" type="button">Fertig</button>
+      <p id="version" class="version num"></p>
+    </div>
+  </div>
+
+  <!-- First start -->
+  <div id="onboarding" class="cover ob" role="dialog" aria-modal="true" aria-label="Willkommen">
+    <div class="ob-scroll">
+      <div class="ob-step" id="obStep1">
+        <div class="ob-scene sky-ready"><div id="obPilot1" class="ob-pilot"></div></div>
+        <h1 id="obTitle1" class="ob-title" tabindex="-1">Hi, ich bin dein <span class="nowrap">Co-Pilot.</span></h1>
+        <p class="ob-text">Du notierst, was du trinkst. Ich schätze, wo dein Pegel steht und wann er voraussichtlich wieder bei 0,0&nbsp;‰ ist. Und ich erinnere dich ans Wasser.</p>
+        <label class="check"><input id="obAge" type="checkbox"><span class="check-box" aria-hidden="true"></span><span>Ich bin mindestens 18 Jahre alt.</span></label>
+      </div>
+      <div class="ob-step" id="obStep2" hidden>
+        <div class="ob-scene sky-climbing"><div id="obPilot2" class="ob-pilot"></div></div>
+        <h1 id="obTitle2" class="ob-title" tabindex="-1">Kurz zu dir</h1>
+        <p class="ob-text">Damit die Schätzung zu dir passt. Bleibt alles auf deinem Gerät.</p>
+        <div class="card controls" id="obBody"></div>
+      </div>
+      <div class="ob-step" id="obStep3" hidden>
+        <div class="ob-scene sky-grounded"><div id="obPilot3" class="ob-pilot"></div></div>
+        <h1 id="obTitle3" class="ob-title" tabindex="-1">Dein Limit</h1>
+        <p class="ob-text">Ab hier sage ich Stopp. Freundlich, aber deutlich.</p>
+        <p class="disclaimer is-strong">Nur Schätzung. Kein Medizinprodukt, misst nicht den echten Blutalkohol. Niemals zur Entscheidung verwenden, ob du fährst. Im Zweifel: nicht fahren.</p>
+        <div class="card controls" id="obLimit"></div>
+      </div>
+    </div>
+    <div class="ob-foot">
+      <div class="ob-dots"><i id="obDot1"></i><i id="obDot2"></i><i id="obDot3"></i><span id="obCount" class="sr-only" role="status"></span></div>
+      <div class="btn-row">
+        <button id="obBack" class="btn btn-quiet" type="button" hidden>Zurück</button>
+        <button id="obNext" class="btn btn-primary" type="button" disabled>Weiter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation -->
+  <div id="confirmBackdrop" class="backdrop is-top"></div>
   <div id="confirmDialog" class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
-    <div id="confirmTitle" class="confirm-title">Alle Getränke löschen?</div>
-    <div id="confirmText" class="confirm-text">Alle Einträge werden entfernt. Das lässt sich nicht rückgängig machen.</div>
-    <div class="confirm-actions">
-      <button id="confirmCancel" class="confirm-btn" type="button">Abbrechen</button>
-      <button id="confirmOk" class="confirm-btn is-danger" type="button">Löschen</button>
-    </div>
-  </div>
-
-  <!-- Profile / onboarding cover -->
-  <div id="profileCover" class="profile-cover" role="dialog" aria-modal="true" aria-label="Dein Profil">
-    <div class="profile-inner">
-      <div class="profile-head">
-        <div>
-          <div class="profile-title">Dein Profil</div>
-          <div class="profile-sub">Für eine realistische Schätzung.</div>
-        </div>
-        <button id="profileClose" class="icon-btn small" data-press="icon" aria-label="Schließen" hidden>
-          <svg width="11" height="11" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="rgba(255,255,255,0.8)" stroke-width="1.9" stroke-linecap="round"/></svg>
-        </button>
-      </div>
-
-      <div class="card profile-card">
-        <div>
-          <div class="slider-head">
-            <span class="row-title">Gewicht</span>
-            <span id="weightLabel" class="slider-value num">80 kg</span>
-          </div>
-          <div id="weightSlider" class="pp-slider" role="slider" tabindex="0" aria-label="Gewicht"
-               aria-valuemin="40" aria-valuemax="160" aria-valuenow="80">
-            <div class="pp-slider-track"></div>
-            <div class="pp-slider-fill"></div>
-            <div class="pp-slider-thumb"></div>
-          </div>
-        </div>
-        <div>
-          <div class="slider-head">
-            <span class="row-title">Größe</span>
-            <span id="heightLabel" class="slider-value num">180 cm</span>
-          </div>
-          <div id="heightSlider" class="pp-slider" role="slider" tabindex="0" aria-label="Größe"
-               aria-valuemin="140" aria-valuemax="210" aria-valuenow="180">
-            <div class="pp-slider-track"></div>
-            <div class="pp-slider-fill"></div>
-            <div class="pp-slider-thumb"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card profile-card">
-        <div>
-          <div class="control-label">Geschlecht (biologisch)</div>
-          <div id="sexSeg" class="segment" role="radiogroup" aria-label="Geschlecht (biologisch)">
-            <div class="segment-thumb" style="width:calc(50% - 2px);"></div>
-            <button class="segment-opt" role="radio" data-value="male" aria-checked="true">Männlich</button>
-            <button class="segment-opt" role="radio" data-value="female" aria-checked="false">Weiblich</button>
-          </div>
-        </div>
-        <div id="limitBlock">
-          <div class="control-label">Dein Grenzwert</div>
-          <div id="limitSeg" class="segment" role="radiogroup" aria-label="Dein Grenzwert">
-            <div class="segment-thumb" style="width:calc(33.333% - 2px);"></div>
-            <button class="segment-opt" role="radio" data-value="0" aria-checked="false">0&nbsp;‰</button>
-            <button class="segment-opt" role="radio" data-value="0.3" aria-checked="false">0,3&nbsp;‰</button>
-            <button class="segment-opt" role="radio" data-value="0.5" aria-checked="true">0,5&nbsp;‰</button>
-          </div>
-        </div>
-        <div class="novice-row">
-          <div>
-            <div class="row-title">Fahranfänger / unter 21</div>
-            <div class="row-detail">Erzwingt 0,0&nbsp;‰</div>
-          </div>
-          <button id="noviceSwitch" class="pp-switch" role="switch" aria-checked="false" aria-label="Fahranfänger / unter 21">
-            <div class="pp-switch-knob"></div>
-          </button>
-        </div>
-      </div>
-
-      <div class="card profile-card">
-        <div>
-          <div class="control-label">Vergangene Abende</div>
-          <div id="historyEmpty" class="history-empty">Noch keine abgeschlossenen Abende.</div>
-          <div id="historyList" class="history-list"></div>
-        </div>
-      </div>
-
-      <div class="banner">Diese App schätzt nur. Sie ist kein Medizinprodukt und niemals eine Grundlage für die Entscheidung, ob du fährst.</div>
-
-      <button id="profileCta" class="cta" data-press="button">Los geht’s</button>
+    <h2 id="confirmTitle" class="confirm-title"></h2>
+    <p id="confirmText" class="confirm-text"></p>
+    <div class="btn-row">
+      <button id="confirmCancel" class="btn btn-primary" type="button"></button>
+      <button id="confirmOk" class="btn btn-quiet is-danger" type="button"></button>
     </div>
   </div>
 
