@@ -1,4 +1,4 @@
-/** Reduced-motion flag + press-state binder (per-handoff press scales). */
+/** Reduced-motion flag + press-state binder (press scales are in styles.css). */
 
 const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -7,7 +7,7 @@ export function reducedMotion(): boolean {
 }
 
 /**
- * Binds press feedback to every element with data-press="tile|button|icon|fab".
+ * Binds press feedback to every element with data-press="button|icon".
  * Fast press-down (0.08 s), springy release (0.45 s) — handled in CSS via .is-pressed.
  */
 export function bindPressStates(root: ParentNode = document): void {

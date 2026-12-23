@@ -1,10 +1,11 @@
 /**
  * localStorage persistence — versioned keys, validated on load, defaults on any failure.
- * A future schema change bumps to pp.web.v2.* with a one-time read of the v1 keys.
+ * Key names come from storageKey(), so the beta never touches the live app's data.
  */
 import type { Profile } from '../engine';
 import { BETA_CONSERVATIVE, LIMIT_GENERAL } from '../engine';
 import type { CustomDrink, DrinkPreset } from '../data/presets';
+import { storageKey } from '../platform/channel';
 
 export interface StoredDrink {
   id: string;
@@ -16,6 +17,13 @@ export interface StoredDrink {
   e: string;
 }
 
+/** A glass of water. Listed and counted, but it never enters the ‰ calculation. */
+export interface StoredWater {
+  id: string;
+  timestamp: number;
+  volumeMl: number;
+}
+
 /** A closed evening: its drinks plus a summary frozen at close time. */
 export interface DrinkSession {
   id: string;
@@ -24,32 +32,40 @@ export interface DrinkSession {
   closedAt: number;
   /** Peak ‰ computed with the profile at close time — later profile edits don't rewrite history. */
   peakBac: number;
+  /** Estimated return to 0.0, frozen like the peak. Absent in evenings closed by v1. */
+  soberAt?: number;
   drinks: StoredDrink[];
+  /** Always set after loading; v1 evenings were stored without it and load as []. */
+  waters: StoredWater[];
 }
 
-const KEY_PROFILE = 'pp.web.v1.profile';
-const KEY_DRINKS = 'pp.web.v1.drinks';
-const KEY_ONBOARDED = 'pp.web.v1.onboarded';
-const KEY_CUSTOM = 'pp.web.v1.customDrinks';
-const KEY_SESSIONS = 'pp.web.v1.sessions';
-const KEY_EDITING = 'pp.web.v1.editing';
-const KEY_RECENT = 'pp.web.v1.recentDrinks';
+const KEY_PROFILE = storageKey('profile');
+const KEY_DRINKS = storageKey('drinks');
+const KEY_WATERS = storageKey('waters');
+const KEY_NUDGE = storageKey('nudgeDismissed');
+const KEY_ONBOARDED = storageKey('onboarded');
+const KEY_AGE = storageKey('ageConfirmed');
+const KEY_CUSTOM = storageKey('customDrinks');
+const KEY_SESSIONS = storageKey('sessions');
+const KEY_EDITING = storageKey('editing');
+const KEY_RECENT = storageKey('recentDrinks');
 
-/** How many recently-added drink templates the quick-add fan remembers. */
+/** How many recently-added drink templates the quick-log row remembers. */
 export const MAX_RECENT = 12;
 
 /** An archived evening reopened for editing, with the live evening set aside. */
 export interface EditingState {
   session: DrinkSession;
   stash: StoredDrink[];
+  stashWaters: StoredWater[];
 }
 
 /** History cap — newest first; the oldest evenings fall off. */
-const MAX_SESSIONS = 30;
+export const MAX_SESSIONS = 30;
 
-// Note: drinks are NOT age-pruned anymore — the store's 12 h auto-archive moves
-// finished evenings into the session history instead (nothing silently vanishes,
-// and a reopened old evening survives reloads).
+// Note: drinks are NOT age-pruned — the store's auto-archive moves finished evenings
+// into the session history instead (nothing silently vanishes, and a reopened old
+// evening survives reloads).
 
 export function defaultProfile(): Profile {
   return {
@@ -108,32 +124,28 @@ export function saveProfile(p: Profile): void {
 }
 
 export function loadDrinks(): StoredDrink[] {
-  const arr = read(KEY_DRINKS);
-  if (!Array.isArray(arr)) return [];
-  return arr.filter(
-    (x): x is StoredDrink =>
-      !!x &&
-      typeof x === 'object' &&
-      typeof (x as StoredDrink).id === 'string' &&
-      typeof (x as StoredDrink).timestamp === 'number' &&
-      isFinite((x as StoredDrink).timestamp) &&
-      typeof (x as StoredDrink).volumeMl === 'number' &&
-      (x as StoredDrink).volumeMl > 0 &&
-      typeof (x as StoredDrink).abvPercent === 'number' &&
-      (x as StoredDrink).abvPercent > 0,
-  ).map((x) => ({
-    id: x.id,
-    timestamp: x.timestamp,
-    volumeMl: x.volumeMl,
-    abvPercent: x.abvPercent,
-    label: typeof x.label === 'string' ? x.label : 'Getränk',
-    detail: typeof x.detail === 'string' ? x.detail : '',
-    e: typeof x.e === 'string' ? x.e : '🥤',
-  }));
+  return list(read(KEY_DRINKS), sanitizeDrink);
 }
 
 export function saveDrinks(drinks: StoredDrink[]): void {
   write(KEY_DRINKS, drinks);
+}
+
+export function loadWaters(): StoredWater[] {
+  return list(read(KEY_WATERS), sanitizeWater);
+}
+
+export function saveWaters(waters: StoredWater[]): void {
+  write(KEY_WATERS, waters);
+}
+
+/** Whether the water hint is dismissed until the next drink. */
+export function loadNudgeDismissed(): boolean {
+  return read(KEY_NUDGE) === true;
+}
+
+export function saveNudgeDismissed(dismissed: boolean): void {
+  write(KEY_NUDGE, dismissed);
 }
 
 export function loadCustomDrinks(): CustomDrink[] {
@@ -167,7 +179,7 @@ export function saveCustomDrinks(drinks: CustomDrink[]): void {
 }
 
 /**
- * The quick-add fan's memory: drink templates in most-recently-added order.
+ * The quick-log row's memory: drink templates in most-recently-added order.
  * Same field shape as a preset — enough to re-log the drink with one tap.
  */
 export function loadRecentDrinks(): DrinkPreset[] {
@@ -195,12 +207,38 @@ export function loadRecentDrinks(): DrinkPreset[] {
     .slice(0, MAX_RECENT);
 }
 
+/** False only before the first save: an emptied list is a choice, not a missing one. */
+export function hasRecentDrinks(): boolean {
+  return read(KEY_RECENT) !== null;
+}
+
 export function saveRecentDrinks(list: DrinkPreset[]): void {
   write(KEY_RECENT, list.slice(0, MAX_RECENT));
 }
 
-/** Same shape checks as loadDrinks, but WITHOUT the age prune — history keeps old drinks. */
-function sanitizeSessionDrink(x: unknown): StoredDrink | null {
+/** Keep the valid entries of a stored array. */
+function list<T>(v: unknown, sanitize: (x: unknown) => T | null): T[] {
+  if (!Array.isArray(v)) return [];
+  return v.map(sanitize).filter((x): x is T => x !== null);
+}
+
+function sanitizeWater(x: unknown): StoredWater | null {
+  const w = x as StoredWater;
+  if (
+    !w ||
+    typeof w !== 'object' ||
+    typeof w.id !== 'string' ||
+    typeof w.timestamp !== 'number' ||
+    !isFinite(w.timestamp) ||
+    typeof w.volumeMl !== 'number' ||
+    !(w.volumeMl > 0)
+  ) {
+    return null;
+  }
+  return { id: w.id, timestamp: w.timestamp, volumeMl: w.volumeMl };
+}
+
+function sanitizeDrink(x: unknown): StoredDrink | null {
   const d = x as StoredDrink;
   if (
     !d ||
@@ -244,21 +282,23 @@ function sanitizeSession(x: unknown): DrinkSession | null {
   ) {
     return null;
   }
-  const drinks = s.drinks.map(sanitizeSessionDrink).filter((d): d is StoredDrink => d !== null);
+  const drinks = list(s.drinks, sanitizeDrink);
   if (drinks.length === 0) return null;
-  return { id: s.id, startedAt: s.startedAt, endedAt: s.endedAt, closedAt: s.closedAt, peakBac: s.peakBac, drinks };
+  const session: DrinkSession = {
+    id: s.id,
+    startedAt: s.startedAt,
+    endedAt: s.endedAt,
+    closedAt: s.closedAt,
+    peakBac: s.peakBac,
+    drinks,
+    waters: list(s.waters, sanitizeWater),
+  };
+  if (typeof s.soberAt === 'number' && isFinite(s.soberAt)) session.soberAt = s.soberAt;
+  return session;
 }
 
 export function loadSessions(): DrinkSession[] {
-  const arr = read(KEY_SESSIONS);
-  if (!Array.isArray(arr)) return [];
-  const out: DrinkSession[] = [];
-  for (const x of arr) {
-    const s = sanitizeSession(x);
-    if (s) out.push(s);
-    if (out.length >= MAX_SESSIONS) break;
-  }
-  return out;
+  return list(read(KEY_SESSIONS), sanitizeSession).slice(0, MAX_SESSIONS);
 }
 
 export function saveSessions(sessions: DrinkSession[]): void {
@@ -270,8 +310,7 @@ export function loadEditing(): EditingState | null {
   if (!v || typeof v !== 'object') return null;
   const session = sanitizeSession(v.session);
   if (!session || !Array.isArray(v.stash)) return null;
-  const stash = v.stash.map(sanitizeSessionDrink).filter((d): d is StoredDrink => d !== null);
-  return { session, stash };
+  return { session, stash: list(v.stash, sanitizeDrink), stashWaters: list(v.stashWaters, sanitizeWater) };
 }
 
 export function saveEditing(v: EditingState | null): void {
@@ -287,17 +326,18 @@ export function saveEditing(v: EditingState | null): void {
 }
 
 export function loadOnboarded(): boolean {
-  try {
-    return localStorage.getItem(KEY_ONBOARDED) === '1';
-  } catch {
-    return false;
-  }
+  return read(KEY_ONBOARDED) === 1;
 }
 
 export function saveOnboarded(): void {
-  try {
-    localStorage.setItem(KEY_ONBOARDED, '1');
-  } catch {
-    // ignore
-  }
+  write(KEY_ONBOARDED, 1);
+}
+
+/** "I am 18 or older". Separate from `onboarded`, which v1 set without asking for it. */
+export function loadAgeConfirmed(): boolean {
+  return read(KEY_AGE) === 1;
+}
+
+export function saveAgeConfirmed(): void {
+  write(KEY_AGE, 1);
 }

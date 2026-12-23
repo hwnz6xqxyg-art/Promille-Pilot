@@ -1,5 +1,8 @@
 name: Deploy web app to GitHub Pages
 
+# The site holds two apps: the live v1 (fixed commit) at / and the current code
+# as beta under /beta/. See web/scripts/assemble-site.mjs.
+
 on:
   push:
     branches:
@@ -7,6 +10,7 @@ on:
     paths:
       - 'web/**'
       - 'app/src/engine/**'
+      - 'app/scripts/run-engine-tests.ts'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -24,18 +28,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # v1 is built from an older commit
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24 # required by the Capacitor CLI
       - run: npm ci
         working-directory: web
       - run: npm run typecheck
         working-directory: web
-      - run: npm run build
+      - run: npm test # includes the engine test cases
+        working-directory: web
+      - run: npm run site
         working-directory: web
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web/dist
+          path: web/_site
 
   deploy:
     needs: build

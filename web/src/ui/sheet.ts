@@ -1,146 +1,140 @@
 /**
- * Add-drink bottom sheet + FAB — spring presentation via CSS transition
- * (cubic-bezier(.32,1.22,.42,1) 550ms), backdrop fade, time stepper
- * ("vor X min" · "jetzt" · "in X min").
+ * Add sheet: water, presets and own drinks, with a time stepper for "forgot to log it".
+ * Live evening: relative to the real clock ("vor 30 min"). Past evening being edited:
+ * starts at that evening's last drink and shows clock times.
  */
-import { PRESETS } from '../data/presets';
-import type { Store } from '../state/store';
+import { PRESETS, type DrinkPreset } from '../data/presets';
+import { WATER_ML, type Store } from '../state/store';
 import { el, qs, setText } from '../lib/dom';
-import { fmtDur } from '../lib/format';
+import { fmtClock, fmtDrinkDetail, fmtDur, fmtN1 } from '../lib/format';
+import { clamp, TIME_STEP_MIN } from '../lib/steps';
 import { attachSwipeToDismiss } from './sheetSwipe';
 import { CreatePanel, type CustomMode } from './customform';
+import { ICON_EDIT, ICON_PLUS } from './icons';
+import { presetRow } from './presetRow';
+import { closeOverlay, openOverlay } from './overlay';
 
-const EDIT_ICON =
-  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(60,60,67,0.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
-
-/** Stepper range: up to 10 h into the past, 3 h into the future, in 15 min steps. */
+/** Stepper range in minutes: up to 10 h into the past, 3 h into the future. */
 const PAST_MAX_MIN = 600;
 const FUTURE_MAX_MIN = 180;
 
+export interface SheetActions {
+  addDrink(p: DrinkPreset, timestamp: number): void;
+  addWater(timestamp: number): void;
+}
+
 export class Sheet {
   private sheet = qs<HTMLElement>('#sheet');
-  private backdrop = qs<HTMLElement>('#backdrop');
-  private fab = qs<HTMLButtonElement>('#fab');
   private agoLabel = qs<HTMLElement>('#agoLabel');
   private agoMinus = qs<HTMLButtonElement>('#agoMinus');
   private agoPlus = qs<HTMLButtonElement>('#agoPlus');
   private presetList = qs<HTMLElement>('#presetList');
-  private firstRow: HTMLButtonElement | null = null;
   // The "create custom drink" view lives inside this same sheet (#sheet.is-creating).
   private create = new CreatePanel(this.store, () => this.showBrowse());
-  private openedAt = 0;
+  /** Minutes before the base time (negative = after). */
+  private ago = 0;
 
-  constructor(private store: Store) {
-    // FAB interaction (tap vs. long-press) is owned by QuickAdd, which calls open().
-    this.backdrop.addEventListener('click', () => {
-      // The sheet opens on pointerup; on touch the browser then synthesizes a click
-      // which re-hit-tests against the NOW-open backdrop and would instantly close
-      // the sheet again (ghost click). Swallow clicks trailing the opening tap.
-      if (performance.now() - this.openedAt < 300) return;
-      this.close();
-    });
-    // − steps back in time (higher agoMin → "vor X min"),
-    // + steps forward in time (lower agoMin → "jetzt" → "in X min").
-    this.agoMinus.addEventListener('click', () => this.setAgo(this.store.agoMin + 15));
-    this.agoPlus.addEventListener('click', () => this.setAgo(this.store.agoMin - 15));
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.store.sheetOpen) this.close();
-    });
-    attachSwipeToDismiss(this.sheet, this.backdrop, () => this.close());
+  constructor(
+    private store: Store,
+    private actions: SheetActions,
+  ) {
+    const backdrop = qs<HTMLElement>('#backdrop');
+    backdrop.addEventListener('click', () => this.close());
+    qs('#sheetClose').addEventListener('click', () => this.close());
+    this.agoMinus.addEventListener('click', () => this.setAgo(this.ago + TIME_STEP_MIN));
+    this.agoPlus.addEventListener('click', () => this.setAgo(this.ago - TIME_STEP_MIN));
+    attachSwipeToDismiss(this.sheet, backdrop, () => this.close());
   }
 
-  /** Rebuild the preset list: built-ins, then the user's custom drinks, then "＋ Eigenes". */
-  renderPresets(): void {
-    const list = this.presetList;
-    list.textContent = '';
-    this.firstRow = null;
+  private timestamp(): number {
+    const base = this.store.editingPast
+      ? Math.max(this.store.editing!.session.startedAt, ...this.store.drinks.map((d) => d.timestamp))
+      : Date.now();
+    return base - this.ago * 60000;
+  }
 
-    for (const p of PRESETS) {
-      const row = el('button', 'preset-row');
-      row.appendChild(el('div', 'preset-emoji', p.e));
-      const text = el('div', 'preset-text');
-      text.append(el('span', 'preset-name', p.name), el('span', 'preset-detail', ` · ${p.detail}`));
-      row.appendChild(text);
-      row.insertAdjacentHTML(
-        'beforeend',
-        '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="rgba(0,122,255,0.12)"/><path d="M10 6v8M6 10h8" stroke="#007AFF" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  private pick(run: (timestamp: number) => void): void {
+    const t = this.timestamp();
+    this.close();
+    run(t);
+  }
+
+  private group(label: string, rows: HTMLElement[]): void {
+    const box = el('div', 'preset-group');
+    box.append(...rows);
+    this.presetList.append(el('div', 'group-label', label), box);
+  }
+
+  private renderPresets(): void {
+    this.presetList.textContent = '';
+    const plus = (row: HTMLButtonElement): HTMLButtonElement => {
+      row.insertAdjacentHTML('beforeend', `<span class="preset-plus">${ICON_PLUS}</span>`);
+      return row;
+    };
+
+    const water = plus(
+      presetRow({ e: '💧', name: 'Wasser', detail: `${fmtN1(WATER_ML)} ml` }, () => this.pick((t) => this.actions.addWater(t))),
+    );
+    const waterBox = el('div', 'preset-group is-water');
+    waterBox.append(water);
+    this.presetList.append(waterBox);
+
+    const own = this.store.customDrinks.map((c) => {
+      const wrap = el('div', 'preset-row');
+      const edit = el('button', 'preset-edit');
+      edit.type = 'button';
+      edit.setAttribute('aria-label', `Eigenen Drink bearbeiten: ${c.name}`);
+      edit.innerHTML = ICON_EDIT;
+      edit.addEventListener('click', () => this.showCreate('edit', c.id));
+      wrap.append(
+        presetRow({ e: c.e, name: c.name, detail: fmtDrinkDetail(c.vol, c.abv) }, () =>
+          this.pick((t) => this.actions.addDrink(c, t)),
+        ),
+        edit,
       );
-      row.addEventListener('click', () => {
-        // "vor / in X min" is relative to the real clock, never the scrubbed view time.
-        this.store.addDrink(p, this.store.agoMin, Date.now());
-        this.close();
-      });
-      list.appendChild(row);
-      if (!this.firstRow) this.firstRow = row;
-    }
-
-    if (this.store.customDrinks.length) {
-      list.appendChild(el('div', 'preset-group-label', 'Meine Getränke'));
-      for (const c of this.store.customDrinks) {
-        const row = el('div', 'preset-row is-custom');
-        const main = el('button', 'preset-main');
-        main.appendChild(el('div', 'preset-emoji', c.e));
-        const text = el('div', 'preset-text');
-        text.append(el('span', 'preset-name', c.name), el('span', 'preset-detail', ` · ${c.detail}`));
-        main.appendChild(text);
-        main.addEventListener('click', () => {
-          this.store.addDrink(c, this.store.agoMin, Date.now());
-          this.close();
-        });
-        row.appendChild(main);
-        const edit = el('button', 'preset-edit');
-        edit.setAttribute('aria-label', `Bearbeiten: ${c.name}`);
-        edit.dataset.press = 'icon';
-        edit.innerHTML = EDIT_ICON;
-        edit.addEventListener('click', () => this.showCreate('edit', c.id));
-        row.appendChild(edit);
-        list.appendChild(row);
-      }
-    }
-
-    const create = el('button', 'preset-row preset-create');
-    create.innerHTML = '<span class="preset-create-plus">＋</span>Eigenes Getränk';
+      return wrap;
+    });
+    const create = el('button', 'preset-create');
+    create.type = 'button';
+    create.innerHTML = `${ICON_PLUS}<span>Eigenen Drink anlegen</span>`;
     create.addEventListener('click', () => this.showCreate('create'));
-    list.appendChild(create);
+
+    this.group('Drinks', PRESETS.map((p) => plus(presetRow(p, () => this.pick((t) => this.actions.addDrink(p, t))))));
+    this.group('Eigene Drinks', [...own, create]);
   }
 
   /** Swap this sheet to the create/edit form view. */
-  showCreate(mode: CustomMode, id?: string): void {
+  private showCreate(mode: CustomMode, id?: string): void {
     this.create.load(mode, id);
     this.sheet.classList.add('is-creating');
     this.create.focusStart(); // focus the back button, not the name input (no auto keyboard)
   }
 
-  /** Swap back to the drink-list view (also refreshes it after a custom change). */
-  showBrowse(): void {
+  /** Swap back to the drink list (also refreshes it after a custom change). */
+  private showBrowse(): void {
     this.sheet.classList.remove('is-creating');
     this.renderPresets();
-    this.firstRow?.focus({ preventScroll: true });
+    this.agoMinus.focus({ preventScroll: true });
   }
 
   private setAgo(v: number): void {
-    const m = Math.max(-FUTURE_MAX_MIN, Math.min(PAST_MAX_MIN, v));
-    this.store.agoMin = m;
-    setText(this.agoLabel, m === 0 ? 'jetzt' : m > 0 ? `vor ${fmtDur(m * 60000)}` : `in ${fmtDur(-m * 60000)}`);
+    const m = clamp(v, -FUTURE_MAX_MIN, PAST_MAX_MIN);
+    this.ago = m;
+    if (this.store.editingPast) setText(this.agoLabel, `${fmtClock(this.timestamp())} Uhr`);
+    else setText(this.agoLabel, m === 0 ? 'jetzt' : m > 0 ? `vor ${fmtDur(m * 60000)}` : `in ${fmtDur(-m * 60000)}`);
     this.agoMinus.disabled = m === PAST_MAX_MIN;
     this.agoPlus.disabled = m === -FUTURE_MAX_MIN;
   }
 
   open(): void {
-    this.store.sheetOpen = true;
-    this.openedAt = performance.now();
     this.sheet.classList.remove('is-creating'); // always open on the browse view
     this.renderPresets();
+    this.presetList.scrollTop = 0;
     this.setAgo(0);
-    this.sheet.classList.add('is-open');
-    this.backdrop.classList.add('is-open');
-    this.firstRow?.focus({ preventScroll: true });
+    openOverlay(this.sheet, () => this.close(), qs<HTMLElement>('#sheetTitle'));
   }
 
-  close(): void {
-    this.store.sheetOpen = false;
-    this.sheet.classList.remove('is-open', 'is-creating'); // reset view for next open
-    this.backdrop.classList.remove('is-open');
-    this.fab.focus({ preventScroll: true });
+  private close(): void {
+    closeOverlay(this.sheet);
   }
 }

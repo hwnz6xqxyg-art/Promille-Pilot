@@ -7,8 +7,9 @@
     "moduleResolution": "bundler",
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "types": [],
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*.ts", "../app/src/engine/bac.ts", "../app/src/engine/constants.ts"]
+  "include": ["src/**/*.ts", "capacitor.config.ts", "../app/src/engine/bac.ts", "../app/src/engine/constants.ts"]
 }

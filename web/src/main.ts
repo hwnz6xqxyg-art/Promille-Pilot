@@ -1,8 +1,14 @@
 import { App } from './app';
+import { ads } from './platform/ads';
+import { CHANNEL } from './platform/channel';
 
 new App();
 
-if ('serviceWorker' in navigator) {
+// Layout hook for the ad area; nothing is shown until the UI calls ads.setVisible().
+ads.onHeight((px) => document.documentElement.style.setProperty('--ad-h', `${px}px`));
+
+// The native app ships its files in the bundle; a service worker would only serve stale ones.
+if (CHANNEL !== 'native' && 'serviceWorker' in navigator) {
   // When an updated worker takes control after a deploy, reload once so the page
   // runs the fresh bundle instead of the one cached at first paint. Guarded on an
   // existing controller so the very first visit (initial claim) doesn't reload.

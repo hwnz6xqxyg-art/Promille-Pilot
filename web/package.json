@@ -1,16 +1,30 @@
 {
   "name": "promille-pilot-web",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Promille-Pilot mobile web app (PWA) — design variation 1b 'Forecast'",
+  "description": "Promille-Pilot: mobile web app (PWA) and the base of the iOS app",
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
-    "serve": "node scripts/serve.mjs"
+    "test": "node --test test/*.test.mjs",
+    "serve": "node scripts/serve.mjs",
+    "site": "node scripts/assemble-site.mjs",
+    "ios:sync": "PP_CHANNEL=native node build.mjs && node scripts/sync-ad-ids.mjs && cap sync ios",
+    "check:release": "node scripts/check-release.mjs"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.2.0",
     "esbuild": "0.24.2",
     "typescript": "5.3.3"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "9.1.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.2.0"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

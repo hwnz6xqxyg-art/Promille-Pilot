@@ -1,159 +1,294 @@
 /**
  * Composition root: wires store, engine and UI; runs the animation/update loop.
  *
- * Loop design: requestAnimationFrame runs only while something animates (BAC
- * display spring, shift spring-back, pointer scrubbing). A 1 Hz interval keeps
- * the live decay ticking — real-time BAC change per second is far below the
- * spring's snap threshold, so it snaps silently without waking the rAF loop.
+ * Loop design: requestAnimationFrame runs only while something animates (level
+ * spring, shift spring, pointer scrubbing). A 1 Hz interval keeps the live decay
+ * ticking — the real-time change per second is far below the spring's snap
+ * threshold, so it snaps silently without waking the rAF loop. The physics is
+ * simulated on data changes and once per second, never per animation frame.
  */
-import { applicableLimit, currentBac, forecastThresholds, FORECAST_THRESHOLDS } from './engine';
+import { adsAllowed } from './ads-policy';
+import { applicableLimit } from './engine';
 import { Store } from './state/store';
-import { bacSpring, shiftSpring, SpringValue } from './lib/springs';
+import { bacSpring, shiftSpring, type SpringValue } from './lib/springs';
 import { bindPressStates, reducedMotion } from './lib/motion';
 import { qs, setText } from './lib/dom';
-import { fmtClock, fmtP } from './lib/format';
-import { Hero } from './ui/hero';
-import { Scrubber, type ScrubHooks } from './ui/scrubber';
+import { count, fmtClock, fmtN1, fmtP } from './lib/format';
+import { assess, type Mood } from './mood';
+import type { DrinkPreset } from './data/presets';
+import { ads } from './platform/ads';
+import { CHANNEL } from './platform/channel';
+import * as haptics from './platform/haptics';
 import { Chart } from './ui/chart';
-import { Drinks } from './ui/drinks';
+import { Confirm } from './ui/confirm';
 import { DrinkEditor } from './ui/editor';
-import { Sheet } from './ui/sheet';
+import { LogList, type LogActions } from './ui/log';
+import { Now } from './ui/now';
 import { Onboarding } from './ui/onboarding';
-import { History } from './ui/history';
-import { EditBanner } from './ui/editBanner';
-import { FlipCard } from './ui/flip';
-import { QuickAdd } from './ui/quickadd';
+import { onOverlayChange, overlayOpen } from './ui/overlay';
+import { pilotSvg } from './ui/pilot';
+import { Recap } from './ui/recap';
+import { Settings } from './ui/settings';
+import { Sheet } from './ui/sheet';
+import { Tabs, type Tab } from './ui/tabs';
+import { Timeline, type ScrubHooks } from './ui/timeline';
+import { Toast } from './ui/toast';
 
 export class App {
   private store = new Store(Date.now());
   private bac = bacSpring(0);
   private shiftAnim: SpringValue | null = null;
-  private lastOver: boolean | null = null;
+  private lastMood: Mood | null = null;
   private rafId: number | null = null;
   private lastTs = 0;
 
-  private hero = new Hero();
-  private drinks: Drinks;
-  private scrubber: Scrubber;
+  private toast = new Toast();
+  private confirm = new Confirm();
+  private tabs: Tabs;
+  private now: Now;
+  private log: LogList;
+  private timeline: Timeline;
   private chart: Chart;
-  private bacPill = qs<HTMLElement>('#bacPill');
-  private titleEl = qs<HTMLElement>('#title');
 
   constructor() {
+    const { store } = this;
     const scrubHooks: ScrubHooks = {
-      onChange: () => {
-        this.recompute();
-        this.wake();
-      },
+      onChange: () => this.renderTimeline(),
       springShiftTo: (target) => {
-        this.shiftAnim = shiftSpring(this.store.shiftMin);
-        this.shiftAnim.target = target;
+        this.shiftAnim = shiftSpring(store.shiftMin);
+        if (reducedMotion()) this.shiftAnim.snap(target);
+        else this.shiftAnim.target = target;
         this.wake();
       },
       cancelShiftAnim: () => {
         this.shiftAnim = null;
       },
     };
-    this.scrubber = new Scrubber(this.store, scrubHooks);
-    this.chart = new Chart(this.store, scrubHooks);
-    const editor = new DrinkEditor(this.store);
-    this.drinks = new Drinks(this.store, (id) => editor.open(id));
-    const sheet = new Sheet(this.store);
-    new QuickAdd(this.store, () => sheet.open());
-    const onboarding = new Onboarding(this.store);
-    new History(this.store, () => onboarding.close());
-    new EditBanner(this.store);
-    new FlipCard();
+    this.timeline = new Timeline(store, scrubHooks);
+    this.chart = new Chart(store, scrubHooks);
+
+    const editor = new DrinkEditor(store, (id) => this.deleteDrink(id));
+    const sheet = new Sheet(store, {
+      addDrink: (p, t) => this.addDrink(p, t),
+      addWater: (t) => this.addWater(t),
+    });
+    const logActions: LogActions = {
+      editDrink: (id) => editor.open(id),
+      deleteDrink: (id) => this.deleteDrink(id),
+      deleteWater: (id) => this.deleteWater(id),
+    };
+    this.log = new LogList(qs('#logList'), store, logActions);
+    this.now = new Now(store, {
+      logDrink: (p) => this.addDrink(p, Date.now()),
+      logWater: () => this.addWater(Date.now()),
+      more: () => sheet.open(),
+    });
+    new Recap(store, {
+      ...logActions,
+      reopen: (id) => {
+        this.toast.hide();
+        store.reopenSession(id);
+        window.scrollTo(0, 0);
+      },
+      deleteSession: (s) => {
+        store.removeSession(s.id);
+        this.toast.show('Abend gelöscht', 'Rückgängig', () => store.restoreSession(s));
+      },
+    });
+    qs('#editAdd').addEventListener('click', () => sheet.open());
+    qs('#editFinish').addEventListener('click', () => this.finishEditing());
+    qs('#closeSession').addEventListener('click', () => this.askClose());
+    qs('#recapClose').addEventListener('click', () => this.askClose());
+    qs('#clearAll').addEventListener('click', () => this.askClear());
+    qs('#verlaufPilot').innerHTML = pilotSvg('ready');
+
+    this.tabs = new Tabs((to, from) => this.onTab(to, from));
+    if (store.editingPast) this.tabs.go('rueckblick'); // reloaded in the middle of an edit
+
+    new Settings(store);
+    new Onboarding(store, () => void ads.init());
+    if (store.ready) void ads.init();
+    onOverlayChange(() => this.syncAds());
+    this.syncAds();
+    qs<HTMLElement>('#betaTag').hidden = CHANNEL !== 'beta';
     bindPressStates();
 
-    this.store.onInvalidate(() => {
-      this.drinks.render();
-      this.recompute();
-      this.wake();
-    });
-
-    setInterval(() => {
-      this.recompute();
-      if (!this.rafId) {
-        // Real-time decay: silently snap tiny deltas, wake the spring for big ones.
-        if (Math.abs(this.bac.target - this.bac.value) < 0.002 || reducedMotion()) {
-          this.bac.snap();
-          this.applyDisplayed();
-        } else {
-          this.wake();
-        }
-      }
-    }, 1000);
-
+    store.onInvalidate(() => this.renderAll());
+    setInterval(() => this.tick(), 1000);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        this.recompute();
-        this.wake();
-      }
+      if (document.visibilityState === 'visible') this.tick();
     });
 
-    this.recompute();
+    this.renderAll();
     this.bac.snap(); // initial render without roll-up from 0 on reload
-    this.applyDisplayed();
+    this.now.setLevel(this.bac.value);
   }
 
-  effectiveNow(): number {
-    return Date.now() + this.store.shiftMin * 60000;
+  // ---- actions ----------------------------------------------------------
+
+  private addDrink(p: DrinkPreset, t: number): void {
+    const { store } = this;
+    const { recentDrinks, customDrinks, nudgeDismissed } = store;
+    const drink = store.addDrink(p, t);
+    haptics.tap();
+    this.now.react('drink');
+    this.toast.show(`${p.e} ${p.name} (${fmtN1(p.abv)} %) notiert, ${fmtClock(t)} Uhr`, 'Rückgängig', () =>
+      store.undoAdd(drink.id, { recentDrinks, customDrinks, nudgeDismissed }),
+    );
   }
 
-  /** Derive everything from state and push into the DOM. */
-  private recompute(): void {
-    const p = this.store.profile;
-    const drinks = this.store.drinks;
-    const now = this.effectiveNow();
-    const limit = applicableLimit(p);
-
-    this.bac.target = currentBac(drinks, p, now);
-    if (reducedMotion()) this.bac.snap();
-
-    const forecasts = drinks.length > 0 ? forecastThresholds(drinks, p, FORECAST_THRESHOLDS, now) : null;
-    this.hero.update(forecasts, limit, now);
-    this.scrubber.update(now);
-    this.chart.update(now);
-    this.updateTitle();
+  private addWater(t: number): void {
+    const water = this.store.addWater(t);
+    haptics.success();
+    this.now.react('water');
+    this.toast.show(`💧 Wasser notiert, ${fmtClock(t)} Uhr`, 'Rückgängig', () => this.store.removeWater(water.id));
   }
 
-  /** Header title: live evening summary, or a time-of-day greeting when the log is empty. */
-  private updateTitle(): void {
-    const drinks = this.store.drinks;
-    let text: string;
-    if (drinks.length === 0) {
-      const h = new Date().getHours(); // real clock — greetings don't follow the scrubbed time
-      text = h >= 5 && h < 11 ? 'Guten Morgen' : h >= 11 && h < 18 ? 'Guten Tag' : 'Guten Abend';
-    } else {
-      const first = Math.min(...drinks.map((d) => d.timestamp));
-      text = `${drinks.length} ${drinks.length === 1 ? 'Getränk' : 'Getränke'} · seit ${fmtClock(first)}`;
+  private deleteDrink(id: string): void {
+    const drink = this.store.drinks.find((d) => d.id === id);
+    if (!drink) return;
+    this.store.removeDrink(id);
+    haptics.tap();
+    this.toast.show(`${drink.e} ${drink.label} gelöscht`, 'Rückgängig', () => this.store.restoreDrink(drink));
+  }
+
+  private deleteWater(id: string): void {
+    const water = this.store.waters.find((w) => w.id === id);
+    if (!water) return;
+    this.store.removeWater(id);
+    haptics.tap();
+    this.toast.show('💧 Wasser gelöscht', 'Rückgängig', () => this.store.restoreWater(water));
+  }
+
+  /** Closing resets the live value, so ask first while alcohol is still being broken down. */
+  private askClose(): void {
+    const close = () => {
+      this.store.closeSession(Date.now());
+      this.toast.show('Abend im Logbuch', 'Ansehen', () => this.tabs.go('rueckblick'));
+    };
+    const s = assess(this.store.drinks, this.store.profile, Date.now());
+    if (s.mood === 'landed') {
+      close();
+      return;
     }
-    setText(this.titleEl, text);
-    this.titleEl.classList.toggle('is-summary', drinks.length > 0);
+    const until = s.soberForecast?.time;
+    this.confirm.ask(
+      {
+        title: 'Jetzt schon abschließen?',
+        text: `Geschätzt sind noch ${fmtP(s.bac)} ‰ unterwegs${until ? `, 0,0 ‰ erst gegen ${fmtClock(until)} Uhr` : ''}. Nach dem Abschließen zeigt „Jetzt“ wieder 0,00 an, obwohl der Alkohol noch da ist.`,
+        cancel: 'Offen lassen',
+        ok: 'Abschließen',
+      },
+      close,
+    );
   }
 
-  /** Push the spring-displayed BAC into pill + detect limit crossings (pulse). */
-  private applyDisplayed(): void {
-    const displayed = Math.max(0, this.bac.value);
-    const limit = applicableLimit(this.store.profile);
-    const over = displayed > limit + 1e-6;
-    const drinking = displayed > 0.004;
+  private askClear(): void {
+    const { drinks, waters } = this.store;
+    const parts = [
+      drinks.length ? count(drinks.length, 'Drink', 'Drinks') : '',
+      waters.length ? count(waters.length, 'Glas Wasser', 'Gläser Wasser') : '',
+    ].filter(Boolean);
+    this.confirm.ask(
+      {
+        title: 'Alles löschen?',
+        text: `Gelöscht wird der heutige Abend: ${parts.join(' und ')}. Das lässt sich nicht rückgängig machen.`,
+        cancel: 'Abbrechen',
+        ok: 'Löschen',
+      },
+      () => {
+        this.toast.hide(); // its undo would bring a single entry back into an empty log
+        this.store.clearLog();
+        haptics.warn();
+      },
+    );
+  }
 
-    setText(this.bacPill, `${fmtP(displayed)} ‰`);
-    this.bacPill.classList.toggle('is-over', over);
-    this.bacPill.classList.toggle('is-drinking', !over && drinking);
-    this.hero.setSeverity(over, drinking); // big time mirrors the pill's color
+  private finishEditing(): void {
+    this.toast.hide(); // its undo belongs to the evening being left
+    this.store.finishEditing(Date.now());
+  }
 
-    if (this.store.drinks.length > 0) {
-      if (this.lastOver === null) this.lastOver = over;
-      else if (over !== this.lastOver) {
-        this.lastOver = over;
-        if (!reducedMotion()) this.hero.pulse();
-      }
-    } else {
-      this.lastOver = null;
+  private onTab(to: Tab, from: Tab): void {
+    // Edits are saved as they are made, so leaving the tab simply ends the edit.
+    if (from === 'rueckblick' && this.store.editingPast) this.finishEditing();
+    if (from === 'verlauf') {
+      this.shiftAnim = null;
+      this.store.shiftMin = 0; // other tabs and the next visit start at the real now
     }
+    if (to === 'verlauf') this.renderTimeline();
+    this.updateHeader();
+    this.syncAds();
+  }
+
+  private syncAds(): void {
+    void ads.setVisible(
+      adsAllowed({ tab: this.tabs.current, overlayOpen: overlayOpen(), onboarded: this.store.ready }),
+    );
+  }
+
+  // ---- rendering --------------------------------------------------------
+
+  private tick(): void {
+    if (!overlayOpen() && this.store.archiveIfFinished(Date.now())) {
+      this.toast.hide();
+      this.store.invalidate();
+      return;
+    }
+    this.renderLive();
+    if (this.tabs.current === 'verlauf' && !this.shiftAnim) this.renderTimeline();
+  }
+
+  private renderAll(): void {
+    if (!this.store.editingPast) {
+      this.log.render();
+      const { drinks, waters } = this.store;
+      qs<HTMLElement>('#logCard').hidden = drinks.length + waters.length === 0;
+      qs<HTMLElement>('#closeSession').hidden = drinks.length === 0;
+      setText(
+        qs('#logCount'),
+        [drinks.length ? count(drinks.length, 'Drink', 'Drinks') : '', waters.length ? `${waters.length} Wasser` : '']
+          .filter(Boolean)
+          .join(' · '),
+      );
+    }
+    this.now.renderQuick();
+    this.renderLive();
+    this.updateHeader();
+    if (this.tabs.current === 'verlauf') this.renderTimeline();
+  }
+
+  /** The live level. Skipped while a past evening is open: `store.drinks` is not tonight then. */
+  private renderLive(): void {
+    if (this.store.editingPast) return;
+    const s = this.now.update(Date.now());
+    if (this.lastMood !== null && this.lastMood !== 'grounded' && s.mood === 'grounded') haptics.warn();
+    if (this.lastMood !== null && this.lastMood !== 'ready' && s.mood === 'landed') haptics.success();
+    this.lastMood = s.mood;
+    this.bac.target = s.bac;
+    if (reducedMotion() || Math.abs(this.bac.target - this.bac.value) < 0.002) this.bac.snap();
+    else this.wake();
+    this.now.setLevel(this.bac.value);
+  }
+
+  private renderTimeline(): void {
+    const at = Date.now() + this.store.shiftMin * 60000;
+    const bac = this.chart.update(at);
+    this.timeline.update(at, bac);
+    qs('#scrubReadout').classList.toggle('is-over', bac > applicableLimit(this.store.profile) + 1e-6);
+  }
+
+  private updateHeader(): void {
+    const { drinks } = this.store;
+    const tab = this.tabs.current;
+    let title = tab === 'verlauf' ? 'Verlauf' : 'Rückblick';
+    if (tab === 'jetzt') {
+      const h = new Date().getHours();
+      title = drinks.length
+        ? `An Bord seit ${fmtClock(Math.min(...drinks.map((d) => d.timestamp)))}`
+        : h >= 5 && h < 11 ? 'Guten Morgen' : h >= 11 && h < 18 ? 'Guten Tag' : 'Guten Abend';
+    }
+    setText(qs('#title'), title);
   }
 
   private wake(): void {
@@ -165,24 +300,16 @@ export class App {
   private frame(ts: number): void {
     const dt = Math.min(50, ts - this.lastTs);
     this.lastTs = ts;
-
     const bacAnimating = this.bac.tick(dt);
-    const dragging = this.scrubber.dragging || this.chart.dragging;
+    this.now.setLevel(this.bac.value);
 
     let shiftAnimating = false;
-    if (this.shiftAnim && !dragging) {
+    if (this.shiftAnim && !this.timeline.dragging && !this.chart.dragging) {
       shiftAnimating = this.shiftAnim.tick(dt);
       this.store.shiftMin = this.shiftAnim.value;
       if (!shiftAnimating) this.shiftAnim = null;
-      this.recompute();
+      this.renderTimeline();
     }
-
-    this.applyDisplayed();
-
-    if (bacAnimating || shiftAnimating || dragging) {
-      this.rafId = requestAnimationFrame((t) => this.frame(t));
-    } else {
-      this.rafId = null;
-    }
+    this.rafId = bacAnimating || shiftAnimating ? requestAnimationFrame((t) => this.frame(t)) : null;
   }
 }

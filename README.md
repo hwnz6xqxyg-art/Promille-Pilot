@@ -12,11 +12,14 @@ the German driving thresholds (0.5 / 0.3 / 0.0 ‰) — each with a clock time a
 **Live web app:** https://hwnz6xqxyg-art.github.io/Promille-Pilot/ — installable PWA
 (open on your phone → "Add to Home Screen"), works offline.
 
+**2.0 beta:** `…/Promille-Pilot/beta/`, next to the live app with its own saved data (published once
+this code is on `main`).
+
 ## Repository layout
 
 | Folder | What it is |
 |---|---|
-| [`web/`](./web/) | **Deliverable 1** — mobile web app (PWA). Vanilla TypeScript + esbuild, no framework. Deployed to GitHub Pages via [`.github/workflows/pages.yml`](./.github/workflows/pages.yml). |
+| [`web/`](./web/) | **Deliverable 1** — mobile web app (PWA). Vanilla TypeScript + esbuild, no framework. Version 2.0; its iOS app is the same code in a Capacitor shell (`web/ios/`, see [`web/IOS_RELEASE.md`](./web/IOS_RELEASE.md)). Deployed to GitHub Pages via [`.github/workflows/pages.yml`](./.github/workflows/pages.yml). |
 | [`app/`](./app/) | **Deliverable 2** — Expo/React Native app (iOS first, Android after). Also home of the shared, tested **BAC engine** (`app/src/engine/`), which `web/` imports directly. |
 | [`design/`](./design/) | The designer's authoritative handoff (tokens, copy, motion physics, runnable prototype). The shipped design is variation **1b "Forecast"**. |
 
@@ -33,9 +36,20 @@ npm install
 npm run build
 npm run serve        # http://localhost:8788/
 npm run typecheck    # TypeScript strict
+npm test             # storage, ads rule, native ad logic, engine cases
 ```
 
-Engine tests (44 cases, framework-free):
+Builds: `PP_CHANNEL=stable` (default), `beta` or `native` (iOS, written to `dist-native/`).
+The Pages site (live v1 at `/`, built from a fixed commit, beta under `/beta/`):
+
+```bash
+npm run site
+node scripts/serve.mjs 8788 _site /Promille-Pilot/
+```
+
+iOS needs Node 24+ and a Mac: `npm run ios:sync`, then `npx cap open ios`.
+
+Engine tests (59 cases, framework-free):
 
 ```bash
 npx tsx app/scripts/run-engine-tests.ts
