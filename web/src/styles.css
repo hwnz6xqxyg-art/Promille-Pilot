@@ -461,6 +461,9 @@ button.log-main:active { background: var(--fill); }
 .version { font-size: 13px; color: var(--text-2); text-align: center; }
 .controls { display: flex; flex-direction: column; gap: 18px; padding: 16px; }
 .row-title { font-weight: 700; }
+.remove-ads { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.remove-ads-text { font-size: 15px; line-height: 1.4; color: var(--text-2); }
+.remove-ads-text:empty { display: none; }
 .row-detail { display: block; font-size: 14px; color: var(--text-2); }
 .control-label { margin-bottom: 8px; font-weight: 700; }
 .control { transition: opacity 0.3s; }

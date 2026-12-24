@@ -19,6 +19,7 @@ import type { DrinkPreset } from './data/presets';
 import { ads } from './platform/ads';
 import { CHANNEL } from './platform/channel';
 import * as haptics from './platform/haptics';
+import { purchases } from './platform/purchases';
 import { Chart } from './ui/chart';
 import { Confirm } from './ui/confirm';
 import { DrinkEditor } from './ui/editor';
@@ -106,8 +107,12 @@ export class App {
     if (store.editingPast) this.tabs.go('rueckblick'); // reloaded in the middle of an edit
 
     new Settings(store);
-    new Onboarding(store, () => void ads.init());
-    if (store.ready) void ads.init();
+    new Onboarding(store, () => void this.startAds());
+    purchases.onChange(() => {
+      if (purchases.ownership() === 'owned') void ads.stop();
+      this.syncAds();
+    });
+    if (store.ready) void this.startAds();
     onOverlayChange(() => this.syncAds());
     this.syncAds();
     qs<HTMLElement>('#betaTag').hidden = CHANNEL !== 'beta';
@@ -221,9 +226,16 @@ export class App {
     this.syncAds();
   }
 
+  /** Whoever bought "remove ads" gets no consent dialog and no ad SDK either. */
+  private async startAds(): Promise<void> {
+    await purchases.init();
+    if (purchases.ownership() === 'none') await ads.init();
+    this.syncAds();
+  }
+
   private syncAds(): void {
     void ads.setVisible(
-      adsAllowed({ tab: this.tabs.current, overlayOpen: overlayOpen(), onboarded: this.store.ready }),
+      adsAllowed({ tab: this.tabs.current, overlayOpen: overlayOpen(), onboarded: this.store.ready, adsOwed: purchases.ownership() === 'none' }),
     );
   }
 

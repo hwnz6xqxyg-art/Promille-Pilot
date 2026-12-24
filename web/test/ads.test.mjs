@@ -5,27 +5,31 @@ import { join } from 'node:path';
 import { platformPlugin } from '../scripts/platform-plugin.mjs';
 import { bundle, load, web } from './helpers.mjs';
 
-test('ads only on Verlauf and Rückblick, after onboarding, with nothing open', async () => {
+test('ads only on Verlauf and Rückblick, after onboarding, with nothing open, unless bought away', async () => {
   const { adsAllowed } = await load("export * from './ads-policy';", 'stable');
   for (const tab of ['jetzt', 'verlauf', 'rueckblick']) {
     for (const overlayOpen of [false, true]) {
       for (const onboarded of [false, true]) {
-        const expected = tab !== 'jetzt' && !overlayOpen && onboarded;
-        assert.equal(adsAllowed({ tab, overlayOpen, onboarded }), expected, JSON.stringify({ tab, overlayOpen, onboarded }));
+        for (const adsOwed of [false, true]) {
+          const c = { tab, overlayOpen, onboarded, adsOwed };
+          const expected = tab !== 'jetzt' && !overlayOpen && onboarded && adsOwed;
+          assert.equal(adsAllowed(c), expected, JSON.stringify(c));
+        }
       }
     }
   }
 });
 
-const PLATFORM = "export { ads } from './platform/ads'; export * as haptics from './platform/haptics';";
+const PLATFORM = "export { ads } from './platform/ads'; export * as haptics from './platform/haptics'; export { purchases } from './platform/purchases';";
 
 test('web bundles contain no ad SDK or Capacitor code; native does', async () => {
   for (const channel of ['stable', 'beta']) {
-    assert.doesNotMatch(await bundle(PLATFORM, channel), /admob|googlesyndication|doubleclick|capacitor/i, channel);
+    assert.doesNotMatch(await bundle(PLATFORM, channel), /admob|googlesyndication|doubleclick|capacitor|NativePurchases/i, channel);
   }
   const native = await bundle(PLATFORM, 'native');
   assert.match(native, /AdMob/);
   assert.match(native, /Haptics/);
+  assert.match(native, /NativePurchases/);
 });
 
 /**
@@ -118,5 +122,16 @@ test('native: a failed load detaches the banner and is not retried by repeated c
   a.events.failed({ message: 'no fill' });
   await a.ads.setVisible(true);
   assert.deepEqual(a.bannerCalls(), ['showBanner', 'removeBanner']);
+  assert.equal(a.height(), 0);
+});
+
+test('native: stop takes even a hidden banner down for good', async () => {
+  const a = await nativeAds();
+  await a.ads.setVisible(true);
+  await a.load();
+  await a.ads.setVisible(false);
+  await a.ads.stop();
+  await a.ads.stop();
+  assert.deepEqual(a.bannerCalls(), ['showBanner', 'hideBanner', 'removeBanner']);
   assert.equal(a.height(), 0);
 });

@@ -165,6 +165,13 @@ export const ads: AdHost = {
     wanted = v;
     return enqueue(apply);
   },
+  stop() {
+    wanted = false;
+    return enqueue(async () => {
+      // A hidden banner would keep refreshing in the background.
+      if (!wanted && banner !== 'none') await removeBanner();
+    });
+  },
   openPrivacyOptions() {
     return enqueue(async () => {
       await AdMob.showPrivacyOptionsForm();

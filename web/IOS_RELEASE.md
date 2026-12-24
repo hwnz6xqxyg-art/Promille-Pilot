@@ -1,17 +1,17 @@
 # Releasing Promille-Pilot for iPhone
 
 The iOS app is the web app in `web/` inside a Capacitor shell (`web/ios/`), with a native AdMob
-banner and native haptics. Bundle id `com.promillepilot.app`, version 2.0.0, iPhone only, portrait,
+banner, a one-time "remove ads" purchase and native haptics. Bundle id `com.promillepilot.app`, version 2.0.0, iPhone only, portrait,
 iOS 16 or newer.
 
 ## What is verified and what is not
 
 **Verified on Linux:** type check, `npm test`, the three web builds, that the web builds contain no
-AdMob code, that the Capacitor CLI generates and syncs the project, and the native ad logic against
-a fake plugin.
+AdMob or StoreKit code, that the Capacitor CLI generates and syncs the project, and the native ad and
+purchase logic against fake plugins.
 
 **Not verified:** nothing has been compiled or run on iOS (that needs a Mac). Consent form, real
-banner, banner position, haptics, icon and launch screen are untested. The Apple and Google steps
+banner, banner position, real purchase and restore, haptics, icon and launch screen are untested. The Apple and Google steps
 below are from general knowledge; their menus and rules change, so follow what the sites show today.
 
 ## 1. Accounts you need
@@ -39,6 +39,7 @@ Check on the device:
 - A test banner appears only on **Verlauf** and **Rückblick**, sits above the tab bar, covers
   nothing, and disappears on **Jetzt** and when a sheet opens.
 - Turn on airplane mode: the app still works, just without an ad.
+- **Profil → Ohne Werbung:** shows "Gerade nicht verfügbar" until section 4 is done.
 - Haptics, safe areas (notch, home indicator), app icon and launch screen look right.
 
 Run `npm run ios:sync` again after every change to the web code.
@@ -62,7 +63,23 @@ The test ids now in the repository are Google's public samples. The banner unit 
 the plugin's own docs; the sample app id is not, so compare it with Google's quick-start guide if the
 app crashes at launch.
 
-## 4. Operator details
+## 4. "Remove ads" purchase
+
+One non-consumable purchase; the product id is `iosRemoveAdsProductId` in `web/ads.config.json`. Buyers
+get no banner, no consent dialog and no ad SDK start. Apple's own list of purchases decides; there is
+no server and no account.
+
+1. App Store Connect → **Business**: accept the Paid Apps agreement and enter bank and tax details.
+   Without it no product is delivered and the button stays "Gerade nicht verfügbar".
+2. In the app: create an in-app purchase of type **Non-Consumable** with product id
+   `com.promillepilot.app.removeads`. It can never be changed or reused, so decide before creating it.
+   Set price, German name and description, and the review screenshot (Profil → Ohne Werbung).
+3. Xcode → App target → **Signing & Capabilities** → add **In-App Purchase** if it is missing.
+4. Test in TestFlight or with a sandbox Apple account: buy (banner disappears at once), cancel,
+   restart, delete and reinstall → "Kauf wiederherstellen", refund (ads come back).
+5. Submit the first purchase together with the app version.
+
+## 5. Operator details
 
 Fill `operatorName`, `address` and `email` in `web/src/data/legal.ts` with your real details. A
 German app with ads normally needs an imprint and a privacy policy; have them checked. You also need
@@ -75,7 +92,7 @@ npm run check:release   # must print "Release check passed."
 npm run ios:sync
 ```
 
-## 5. App Store Connect
+## 6. App Store Connect
 
 - Create the app with bundle id `com.promillepilot.app`.
 - **App Privacy:** declare what the Google Mobile Ads SDK collects (Google publishes a list for this
@@ -90,13 +107,14 @@ npm run ios:sync
   > Seidl factor). It is not a medical device, never states that someone may drive, and does not
   > reward drinking. It encourages water and shows when the level is expected to fall. No account,
   > data stays on the device. Ads appear only on the history screens, never on the forecast screen.
+  > A one-time purchase removes them; "Kauf wiederherstellen" is in the profile.
 
   Apple has rejected some blood-alcohol apps (guideline 1.4.3 and safety concerns), so a rejection
   with questions is possible.
 - Export compliance is pre-answered (`ITSAppUsesNonExemptEncryption` = false).
 - Screenshots: take them on the device or the simulator.
 
-## 6. TestFlight and release
+## 7. TestFlight and release
 
 In Xcode: raise the **Build** number for each upload, choose "Any iOS Device (arm64)", then
 **Product → Archive → Distribute App → App Store Connect**. After processing, add the build in

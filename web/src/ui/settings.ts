@@ -2,15 +2,19 @@
 import type { Store } from '../state/store';
 import { INFO, type InfoSection } from '../data/info';
 import { ads } from '../platform/ads';
+import { purchases } from '../platform/purchases';
 import { CHANNEL, VERSION } from '../platform/channel';
 import { el, qs, setText } from '../lib/dom';
 import { ICON_CHEVRON } from './icons';
+import { RemoveAds } from './removeAds';
 import { closeOverlay, openOverlay } from './overlay';
 import { bodyControls, limitControls } from './profile';
 
 export class Settings {
   private cover = qs<HTMLElement>('#settings');
   private adPrivacy = qs<HTMLButtonElement>('#adPrivacy');
+
+  private removeAds = new RemoveAds();
 
   constructor(store: Store) {
     bodyControls(qs('#setBody'), store);
@@ -25,7 +29,8 @@ export class Settings {
 
   private open(): void {
     // Known only after the consent check, so ask each time the page opens.
-    this.adPrivacy.hidden = !ads.privacyOptionsAvailable();
+    this.adPrivacy.hidden = !ads.privacyOptionsAvailable() || purchases.ownership() === 'owned';
+    void this.removeAds.open();
     this.cover.scrollTop = 0;
     openOverlay(this.cover, () => this.close(), qs<HTMLElement>('#settingsTitle'));
   }
