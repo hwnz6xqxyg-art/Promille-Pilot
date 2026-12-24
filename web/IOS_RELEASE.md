@@ -10,8 +10,11 @@ iOS 16 or newer.
 AdMob or StoreKit code, that the Capacitor CLI generates and syncs the project, and the native ad and
 purchase logic against fake plugins.
 
-**Not verified:** nothing has been compiled or run on iOS (that needs a Mac). Consent form, real
-banner, banner position, real purchase and restore, haptics, icon and launch screen are untested. The Apple and Google steps
+**Verified on GitHub's Mac** (`.github/workflows/ios-check.yml`, Xcode 26.6): the app compiles, and it
+opens in the iPhone simulator without crashing.
+
+**Not verified:** nothing has run on a real iPhone. Consent form, real ads, real purchase and
+restore, and haptics are untested. The Apple and Google steps
 below are from general knowledge; their menus and rules change, so follow what the sites show today.
 
 ## 1. Accounts you need

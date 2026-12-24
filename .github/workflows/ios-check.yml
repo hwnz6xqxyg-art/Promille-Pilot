@@ -32,6 +32,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24 # required by the Capacitor CLI
+      - name: Start the simulator (it boots while the app builds)
+        run: |
+          id=$(xcrun simctl list devices available -j | node -e '
+            const d = JSON.parse(require("fs").readFileSync(0)).devices;
+            const all = Object.entries(d).filter(([k]) => /iOS/.test(k)).flatMap(([, v]) => v);
+            const phone = all.filter((x) => /^iPhone/.test(x.name)).pop();
+            console.error("simulator:", phone.name);
+            console.log(phone.udid);')
+          xcrun simctl boot "$id"
+          echo "SIM=$id" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run ios:sync
       - name: Build
@@ -50,13 +60,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           cp ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved "$RUNNER_TEMP/out/"
-          id=$(xcrun simctl list devices available -j | node -e '
-            const d = JSON.parse(require("fs").readFileSync(0)).devices;
-            const all = Object.entries(d).filter(([k]) => /iOS/.test(k)).flatMap(([, v]) => v);
-            const phone = all.filter((x) => /^iPhone/.test(x.name)).pop();
-            console.error("simulator:", phone.name);
-            console.log(phone.udid);')
-          xcrun simctl boot "$id"
+          id="$SIM"
           xcrun simctl bootstatus "$id" -b > /dev/null
           xcrun simctl install "$id" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
           xcrun simctl launch "$id" com.promillepilot.app
