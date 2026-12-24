@@ -1,0 +1,75 @@
+name: iOS check
+
+# Compiles the iPhone app and opens it once in the simulator. Unsigned, no
+# secrets, nothing is uploaded to Apple.
+
+on:
+  push:
+    paths:
+      - 'web/ios/**'
+      - 'web/package-lock.json'
+      - 'web/capacitor.config.ts'
+      - 'web/ads.config.json'
+      - '.github/workflows/ios-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # required by the Capacitor CLI
+      - run: npm ci
+      - run: npm run ios:sync
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || {
+              grep -E "error:|BUILD FAILED" "$RUNNER_TEMP/build.log" | sort -u | head -60
+              tail -40 "$RUNNER_TEMP/build.log"
+              exit 1
+            }
+          tail -3 "$RUNNER_TEMP/build.log"
+      - name: Open in the simulator
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          cp ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved "$RUNNER_TEMP/out/"
+          id=$(xcrun simctl list devices available -j | node -e '
+            const d = JSON.parse(require("fs").readFileSync(0)).devices;
+            const all = Object.entries(d).filter(([k]) => /iOS/.test(k)).flatMap(([, v]) => v);
+            const phone = all.filter((x) => /^iPhone/.test(x.name)).pop();
+            console.error("simulator:", phone.name);
+            console.log(phone.udid);')
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b > /dev/null
+          xcrun simctl install "$id" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$id" com.promillepilot.app
+          sleep 20
+          xcrun simctl io "$id" screenshot "$RUNNER_TEMP/out/start.png"
+          # Fails if the app has crashed in the meantime.
+          xcrun simctl spawn "$id" launchctl list | grep com.promillepilot.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-check
+          path: |
+            ${{ runner.temp }}/out
+            ${{ runner.temp }}/build.log
+          if-no-files-found: ignore
+          retention-days: 7
