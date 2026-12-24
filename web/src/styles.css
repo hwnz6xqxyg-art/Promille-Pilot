@@ -1,5 +1,12 @@
 /* Promille-Pilot 2.0 — night-sky navy, one warm accent (sunrise orange), sky blue for water and data. */
 
+/* Baloo 2 (OFL), shipped with the app: no font service, works offline. Cut from the full font
+   files, because the usual web subsets lack the ‰ sign. */
+@font-face { font-family: 'Baloo 2'; font-weight: 400 500; font-display: swap; src: url('./fonts/baloo2-500.woff2') format('woff2'); }
+@font-face { font-family: 'Baloo 2'; font-weight: 600; font-display: swap; src: url('./fonts/baloo2-600.woff2') format('woff2'); }
+@font-face { font-family: 'Baloo 2'; font-weight: 700; font-display: swap; src: url('./fonts/baloo2-700.woff2') format('woff2'); }
+@font-face { font-family: 'Baloo 2'; font-weight: 800; font-display: swap; src: url('./fonts/baloo2-800.woff2') format('woff2'); }
+
 :root {
   --bg: #071d49;
   --card: #122d63;
@@ -40,7 +47,7 @@ html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, sans-serif;
+  font-family: 'Baloo 2', ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, sans-serif;
   font-size: 16px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
@@ -194,6 +201,7 @@ html[data-mood="grounded"] .hero-status b { color: #ffc7bc; }
 [aria-expanded="true"] > svg, [aria-expanded="true"] .chevron svg, details[open] summary svg { transform: rotate(180deg); }
 .fc-rows { padding: 0 16px 8px; }
 .fc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 1px solid var(--card-line); font-size: 15px; }
+.fc-row > :first-child { flex: none; }
 .fc-value { display: flex; align-items: baseline; gap: 8px; text-align: right; }
 .fc-value b { font-size: 17px; }
 .fc-value span { font-size: 13.5px; color: var(--text-2); }
@@ -210,7 +218,7 @@ html[data-mood="grounded"] .hero-status b { color: #ffc7bc; }
 .quick-btn.is-long { padding: 4px 3px; }
 .is-long .quick-emoji { font-size: 24px; }
 .is-long .quick-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 13px; line-height: 1.2; text-align: center; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
-.quick-detail { font-size: 13px; line-height: 1.3; color: #cddaf5; white-space: nowrap; letter-spacing: -0.2px; }
+.quick-detail { font-size: 13px; line-height: 1.3; color: #cddaf5; white-space: nowrap; }
 .quick-wide { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; border-radius: 20px; background: var(--fill); font-size: 17px; font-weight: 700; }
 .quick-wide.is-water { background: #1b6fc2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 0 #0b2456; }
 .quick-wide.is-water span { font-size: 22px; }
@@ -306,6 +314,7 @@ button.log-main:active { background: var(--fill); }
 .logbook-more summary { display: flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 700; font-size: 15px; color: #1f56b8; list-style: none; cursor: pointer; }
 .logbook-more summary::-webkit-details-marker { display: none; }
 .logbook .btn-row { padding-top: 8px; }
+.logbook .btn { min-width: 0; padding: 0 8px; }
 .logbook .btn-quiet { background: rgba(20, 32, 63, 0.08); }
 .logbook .is-danger { color: #b3261e; }
 .entry { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; font-size: 15px; }

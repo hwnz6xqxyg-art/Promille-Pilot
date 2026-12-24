@@ -37,6 +37,8 @@ const result = await build({
   format: 'iife',
   target: ['es2020', 'safari15'],
   entryNames: '[name].[hash]',
+  assetNames: '[name].[hash]',
+  loader: { '.woff2': 'file' },
   outdir: dist,
   metafile: true,
   logLevel: 'silent',
@@ -84,6 +86,9 @@ if (channel === 'beta') {
   writeFileSync(file, JSON.stringify(manifest, null, 2));
 }
 
+// The font licence (OFL) has to travel with the font files.
+cpSync(join(here, 'src/fonts/baloo2-OFL.txt'), join(dist, 'baloo2-OFL.txt'));
+
 // 4) Build hash over bundle names AND every file now in dist/ (index.html, icons,
 //    manifest, …) — an assets-only change (e.g. new icons) must still change the
 //    SW cache name, otherwise installed clients keep serving the old cached files.
@@ -97,7 +102,7 @@ if (channel !== 'native') {
   // Not "pp-web-…" for beta: v1's worker deletes every pp-web-* cache but its own.
   const cachePrefix = channel === 'beta' ? 'pp2beta-' : 'pp-web-';
   const precache = ['./', './index.html', './' + jsFile, './' + cssFile, './manifest.webmanifest']
-    .concat(readdirSync(dist).filter((f) => f.endsWith('.png')).map((f) => './' + f));
+    .concat(readdirSync(dist).filter((f) => /\.(png|woff2)$/.test(f)).map((f) => './' + f));
 
   await build({
     entryPoints: [join(here, 'src/sw.ts')],
