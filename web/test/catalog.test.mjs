@@ -31,8 +31,10 @@ test('mixed drinks carry the alcohol of their recipe', () => {
   assert.ok(Math.abs(ml(get('Gin Tonic')) - 20) < 0.3);
   assert.ok(Math.abs(ml(get('Negroni')) - 24.9) < 0.3);
   assert.ok(Math.abs(ml(get('Aperol Spritz')) - 17.4) < 0.3);
+  // IBA: 120 ml rum plus falernum, the strongest drink in the list
+  assert.ok(Math.abs(ml(get('Zombie')) - 49.65) < 0.3);
   for (const d of CATALOG.filter((x) => x.cat === 'cocktail' || x.cat === 'longdrink')) {
-    assert.ok(ml(d) >= 7 && ml(d) <= 45, `${d.name}: ${ml(d)} ml alcohol`);
+    assert.ok(ml(d) >= 7 && ml(d) <= 50, `${d.name}: ${ml(d)} ml alcohol`);
   }
 });
 
@@ -45,7 +47,7 @@ test('search forgives typos, umlauts, spacing and half words', () => {
     ['espresso', 'Espresso Martini'], ['espreso martni', 'Espresso Martini'], ['Expresso Martini', 'Espresso Martini'],
     ['espressomartini', 'Espresso Martini'], ['moijto', 'Mojito'], ['caipi', 'Caipirinha'], ['jager', 'Jägermeister'],
     ['Gluhwein', 'Glühwein'], ['gluehwein', 'Glühwein'], ['pina colada', 'Piña Colada'], ['aperol', 'Aperol Spritz'],
-    ['vodka', 'Wodka'], ['longisland', 'Long Island Iced Tea'], ['tonic', 'Gin Tonic'], ['bier', 'Bier'],
+    ['vodka', 'Wodka'], ['longisland', 'Long Island Iced Tea'], ['tonic', 'Gin Tonic'], ['raki', 'Raki'], ['bier', 'Bier'],
   ]) assert.equal(top(q), name, q);
 });
 
