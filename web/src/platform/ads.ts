@@ -38,6 +38,9 @@ export const ads: AdHost = {
     slot.hidden = !v;
     emit(v ? PLACEHOLDER_PX + AD_GAP_PX : 0);
   },
+  async stop() {
+    await ads.setVisible(false);
+  },
   async openPrivacyOptions() {},
   privacyOptionsAvailable: () => false,
   onHeight(cb) {

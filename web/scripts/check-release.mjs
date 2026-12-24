@@ -27,6 +27,9 @@ for (const [key, pattern] of [
   if (typeof id !== 'string' || !pattern.test(id)) problems.push(`ads.config.json: ${key} is not a valid AdMob id`);
   else if (id.includes(TEST_PUBLISHER)) problems.push(`ads.config.json: ${key} is still a Google TEST id`);
 }
+if (!/^[A-Za-z0-9._-]+$/.test(config.iosRemoveAdsProductId ?? '')) {
+  problems.push('ads.config.json: iosRemoveAdsProductId is not a valid product id');
+}
 if (readPlistAppId(readFileSync(PLIST, 'utf8')) !== config.iosAppId) {
   problems.push('Info.plist: GADApplicationIdentifier differs from ads.config.json (run `npm run ios:sync`)');
 }

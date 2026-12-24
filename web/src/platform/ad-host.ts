@@ -4,6 +4,8 @@ export interface AdHost {
   init(): Promise<void>;
   /** Last call wins. Pass the result of adsAllowed(). Never rejects. */
   setVisible(v: boolean): Promise<void>;
+  /** "Remove ads" was bought: take the banner down for good, not just out of sight. */
+  stop(): Promise<void>;
   openPrivacyOptions(): Promise<void>;
   /** Only meaningful after init() has resolved. */
   privacyOptionsAvailable(): boolean;

@@ -69,7 +69,7 @@ export const INFO: InfoSection[] = [
       {
         h: 'Werbung',
         p: CHANNEL === 'native'
-          ? 'Auf den Seiten „Verlauf“ und „Rückblick“ zeigt die App Werbung über Google AdMob. Dafür kann Google Gerätedaten verarbeiten. Wo es vorgeschrieben ist, fragt dich die App vorher in einem eigenen Dialog. Deine Drinks und Werte gibt die App nicht weiter.'
+          ? 'Auf den Seiten „Verlauf“ und „Rückblick“ zeigt die App Werbung über Google AdMob. Dafür kann Google Gerätedaten verarbeiten. Wo es vorgeschrieben ist, fragt dich die App vorher in einem eigenen Dialog. Deine Drinks und Werte gibt die App nicht weiter. Im Profil kannst du die Werbung mit einem einmaligen Kauf entfernen; den Kauf wickelt Apple ab.'
           : 'Diese Web-Version zeigt nur einen Platzhalter, keine echte Werbung, und kontaktiert keinen Werbedienst. Die spätere iPhone-App nutzt Google AdMob und fragt dich dafür nach deiner Einwilligung, wo es vorgeschrieben ist.',
       },
       { h: 'Verantwortlich', p: `${LEGAL.operatorName ?? `Name: ${OPEN}`}\n${LEGAL.address ?? `Anschrift: ${OPEN}`}\n${LEGAL.email ?? `E-Mail: ${OPEN}`}` },
