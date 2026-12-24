@@ -120,6 +120,11 @@ export class App {
 
     store.onInvalidate(() => this.renderAll());
     setInterval(() => this.tick(), 1000);
+    window.addEventListener(
+      'scroll',
+      () => document.documentElement.classList.toggle('is-scrolled', window.scrollY > 8),
+      { passive: true },
+    );
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') this.tick();
     });

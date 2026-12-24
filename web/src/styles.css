@@ -69,6 +69,9 @@ ul { list-style: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---- layout ---- */
+/* Behind the clock, only while scrolled: at the top the sky reaches the screen edge. */
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 19; height: var(--safe-top); background: var(--bg); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+html.is-scrolled body::before { opacity: 1; }
 .app {
   position: relative;
   max-width: 480px;
@@ -461,6 +464,8 @@ button.log-main:active { background: var(--fill); }
   transform: translateY(102%); visibility: hidden; transition: transform 0.42s cubic-bezier(0.25, 0.9, 0.35, 1), visibility 0s 0.42s;
 }
 .cover.is-open { transform: none; visibility: visible; transition-delay: 0s; }
+/* Keeps scrolled content from running behind the clock. */
+.cover:not(.ob)::before { content: ""; position: sticky; top: 0; z-index: 1; display: block; height: var(--safe-top); margin-bottom: calc(-1 * var(--safe-top)); background: var(--bg); }
 .cover-inner { display: flex; flex-direction: column; gap: 14px; max-width: 480px; margin: 0 auto; padding: calc(var(--safe-top) + 6px) 16px calc(var(--safe-bottom) + 24px); }
 .cover-head { display: flex; align-items: center; justify-content: space-between; height: 52px; padding-left: 4px; }
 .cover-head .title { font-size: 26px; }
