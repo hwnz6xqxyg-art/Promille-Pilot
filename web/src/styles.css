@@ -35,6 +35,12 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
+/* An installed iOS web app can start with a viewport that is short by the status bar, which
+   leaves the tab bar floating too high. iOS corrects it once the page is able to scroll, so make
+   up the missing height. The 100lvh cap adds nothing where the viewport is already full. */
+@media (display-mode: standalone) {
+  html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
+}
 /* App-like touch behavior: NO in-page zoom of any kind, anywhere. `manipulation`
    proved insufficient — it still permits pinch-zoom, and iOS's one-finger zoom
    (double-tap-and-drag, easily triggered by rapid scrub strokes) rides that
