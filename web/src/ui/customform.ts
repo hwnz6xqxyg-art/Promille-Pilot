@@ -6,13 +6,15 @@
  * calls onDone(), which returns the sheet to its browse view. The Sheet owns the
  * open/close/swipe lifecycle — this panel only fills itself and mutates state.
  */
+import { CATALOG, type CatalogDrink } from '../data/catalog';
+import type { DrinkPreset } from '../data/presets';
 import type { Store } from '../state/store';
 import { qs, setText } from '../lib/dom';
 import { fmtN1, fmtDrinkDetail } from '../lib/format';
+import { search } from '../lib/search';
 import { ABV_MAX, ABV_MIN, stepAbv, stepVolume, VOL_MAX, VOL_MIN } from '../lib/steps';
 
 const EMOJIS = ['🍺', '🍷', '🍸', '🍹', '🥃', '🍾', '🥂', '🍶', '🧉', '🍻', '🌾', '🍋', '☕', '🥤', '🧃'];
-export type CustomMode = 'create' | 'edit';
 
 export class CreatePanel {
   private title = qs<HTMLElement>('#customTitle');
@@ -27,6 +29,8 @@ export class CreatePanel {
   private saveBtn = qs<HTMLButtonElement>('#customSave');
   private deleteBtn = qs<HTMLButtonElement>('#customDelete');
   private backBtn = qs<HTMLButtonElement>('#customBack');
+  private suggestBtn = qs<HTMLButtonElement>('#customSuggest');
+  private suggestion: CatalogDrink | null = null;
   private emojiBtns = new Map<string, HTMLButtonElement>();
 
   private editingId: string | null = null;
@@ -58,7 +62,11 @@ export class CreatePanel {
     this.abvMinus.addEventListener('click', () => this.stepAbv(-1));
     this.abvPlus.addEventListener('click', () => this.stepAbv(1));
 
-    this.nameInput.addEventListener('input', () => this.syncSaveEnabled());
+    this.nameInput.addEventListener('input', () => {
+      this.syncSaveEnabled();
+      this.syncSuggestion();
+    });
+    this.suggestBtn.addEventListener('click', () => this.applySuggestion());
     this.nameInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !this.saveBtn.disabled) {
         e.preventDefault();
@@ -74,31 +82,57 @@ export class CreatePanel {
     this.backBtn.addEventListener('click', () => this.onDone());
   }
 
-  /** Seed the panel for a create or edit; the Sheet reveals it + focuses the name. */
-  load(mode: CustomMode, id?: string): void {
-    if (mode === 'edit' && id) {
-      const d = this.store.customDrinks.find((x) => x.id === id);
-      if (d) {
-        this.editingId = id;
-        this.e = d.e;
-        this.vol = d.vol;
-        this.abv = d.abv;
-        this.nameInput.value = d.name;
-        setText(this.title, 'Eigenen Drink bearbeiten');
-        this.deleteBtn.hidden = false;
-      }
-    } else {
-      this.editingId = null;
-      this.e = EMOJIS[2];
-      this.vol = 200;
-      this.abv = 10;
-      this.nameInput.value = '';
-      setText(this.title, 'Eigener Drink');
-      this.deleteBtn.hidden = true;
-    }
+  /** Blank form, or prefilled from a known drink or a search text. */
+  loadNew(from: Partial<DrinkPreset> = {}): void {
+    this.editingId = null;
+    this.fill('Eigener Drink', { e: EMOJIS[2], name: '', vol: 200, abv: 10, ...from });
+    // Prefilled values need no suggestion; a bare name does.
+    if (from.vol === undefined) this.syncSuggestion();
+  }
+
+  loadEdit(id: string): void {
+    const d = this.store.customDrinks.find((x) => x.id === id);
+    if (!d) return;
+    this.editingId = id;
+    this.fill('Eigenen Drink bearbeiten', d);
+  }
+
+  private fill(title: string, d: Pick<DrinkPreset, 'e' | 'name' | 'vol' | 'abv'>): void {
+    this.e = d.e;
+    this.vol = d.vol;
+    this.abv = d.abv;
+    this.nameInput.value = d.name.slice(0, this.nameInput.maxLength);
+    setText(this.title, title);
+    this.deleteBtn.hidden = this.editingId === null;
+    this.suggestion = null;
+    this.suggestBtn.hidden = true;
     this.syncEmoji();
     this.syncSteppers();
     this.syncSaveEnabled();
+  }
+
+  /** Offer typical values as soon as the typed name matches a known drink. */
+  private syncSuggestion(): void {
+    const name = this.nameInput.value.trim();
+    const hit = name.length >= 3 ? search(name, CATALOG)[0] : undefined;
+    const known = hit && hit.vol === this.vol && hit.abv === this.abv;
+    this.suggestion = hit && !known ? hit : null;
+    this.suggestBtn.hidden = !this.suggestion;
+    if (hit) setText(this.suggestBtn, `Typisch für ${hit.name}: ${hit.detail}. Übernehmen`);
+  }
+
+  /** Takes amount, strength and symbol; the typed name stays the user's. */
+  private applySuggestion(): void {
+    const s = this.suggestion;
+    if (!s) return;
+    this.e = s.e;
+    this.vol = s.vol;
+    this.abv = s.abv;
+    this.suggestion = null;
+    this.suggestBtn.hidden = true;
+    this.syncEmoji();
+    this.syncSteppers();
+    this.volPlus.focus({ preventScroll: true });
   }
 
   /** Land focus on the back button — NOT the name field, so the keyboard doesn't pop up on open. */

@@ -237,6 +237,12 @@
           <button id="agoPlus" class="step-btn" type="button" aria-label="15 Minuten später">+</button>
         </div>
       </div>
+      <div class="search-row">
+        <input id="drinkSearch" class="text-input" type="text" inputmode="search" enterkeyhint="search" maxlength="40"
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Drink suchen" placeholder="Drink suchen, z. B. Mojito">
+        <button id="drinkSearchClear" class="search-clear" type="button" aria-label="Suche leeren" hidden><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        <span id="searchStatus" class="sr-only" role="status"></span>
+      </div>
       <div id="presetList" class="preset-list sheet-scroll"></div>
     </div>
     <div class="sheet-view sheet-create">
@@ -249,6 +255,7 @@
       <div class="sheet-scroll">
         <input id="customName" class="text-input" type="text" maxlength="24" enterkeyhint="done"
                autocomplete="off" autocapitalize="words" aria-label="Name" placeholder="Name, z. B. Espresso Martini">
+        <button id="customSuggest" class="suggest-btn" type="button" hidden></button>
         <div id="customEmojiGrid" class="emoji-grid" role="radiogroup" aria-label="Symbol"></div>
         <div class="edit-row">
         <span class="edit-label">Menge</span>
