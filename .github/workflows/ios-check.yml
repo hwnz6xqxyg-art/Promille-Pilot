@@ -61,9 +61,47 @@ jobs:
           xcrun simctl install "$id" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
           xcrun simctl launch "$id" com.promillepilot.app
           sleep 20
-          xcrun simctl io "$id" screenshot "$RUNNER_TEMP/out/start.png"
+          xcrun simctl io "$id" screenshot "$RUNNER_TEMP/out/1-start.png"
           # Fails if the app has crashed in the meantime.
           xcrun simctl spawn "$id" launchctl list | grep com.promillepilot.app
+          # Second start with a test copy that skips the welcome pages and opens
+          # Verlauf (Google test banner), then the profile (purchase card).
+          xcrun simctl terminate "$id" com.promillepilot.app
+          app="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          node - "$app/public/index.html" <<'JS'
+          const fs = require('fs');
+          const file = process.argv[2];
+          const seed = `<script>
+            localStorage.setItem('pp.web.v1.onboarded', '1');
+            localStorage.setItem('pp.web.v1.ageConfirmed', '1');
+            setTimeout(() => document.querySelector('#tab-verlauf').click(), 3000);
+            setTimeout(() => {
+              document.querySelector('#settingsBtn').click();
+              setTimeout(() => document.querySelector('#removeAds').scrollIntoView({ block: 'center' }), 1000);
+            }, 45000);
+          </script>`;
+          const html = fs.readFileSync(file, 'utf8');
+          if (!html.includes('</head>')) throw new Error('no </head> in index.html');
+          fs.writeFileSync(file, html.replace('</head>', seed + '</head>'));
+          JS
+          xcrun simctl install "$id" "$app"
+          xcrun simctl launch "$id" com.promillepilot.app
+          sleep 30
+          xcrun simctl io "$id" screenshot "$RUNNER_TEMP/out/2-verlauf.png"
+          sleep 30
+          xcrun simctl io "$id" screenshot "$RUNNER_TEMP/out/3-profile.png"
+          xcrun simctl spawn "$id" launchctl list | grep com.promillepilot.app
+          xcrun simctl spawn "$id" log show --last 3m --style compact \
+            --predicate 'process == "App" AND (eventMessage CONTAINS "⚡️" OR eventMessage CONTAINS "<Google>")' \
+            | tail -60 || true
+      - name: Print small screenshots and package versions
+        if: always()
+        run: |
+          cat "$RUNNER_TEMP/out/Package.resolved"
+          for f in "$RUNNER_TEMP"/out/*.png; do
+            sips -s format jpeg -s formatOptions 50 --resampleWidth 390 "$f" --out "$RUNNER_TEMP/small.jpg" > /dev/null
+            echo "IMAGE $(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/small.jpg" | tr -d '\n')"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
