@@ -165,7 +165,7 @@ const SHOTS: Row[] = [
   ['🥃', 'Rum', [40, 20], 40, 'brauner'],
   ['🥃', 'Gin', [40, 20], 43, 'pur'],
   ['🥃', 'Cognac', [20, 40], 40, 'weinbrand brandy'],
-  ['🥃', 'Absinth', [20], 60, 'absinthe gruene fee'],
+  ['🥃', 'Absinth', [20], 66, 'absinthe gruene fee'],
   ['🥃', 'B-52', [60], 26, 'b52 kahlua baileys'],
   ['🥃', 'Baileys', [40, 20], CREAM, 'irish cream sahnelikoer'],
   ['🥃', 'Limoncello', [20, 40], 30, 'zitrone'],

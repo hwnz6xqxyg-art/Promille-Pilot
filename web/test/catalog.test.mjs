@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './helpers.mjs';
 
-const { CATALOG, CATEGORIES, PRESETS, search, normalize, ABV_MIN, ABV_MAX, VOL_MIN, VOL_MAX } = await load(`
+const { CATALOG, CATEGORIES, PRESETS, search, normalize, ABV_MIN, ABV_MAX, VOL_MIN, VOL_MAX, stepAbv } = await load(`
   export * from './data/catalog'; export * from './data/presets';
   export * from './lib/search'; export * from './lib/steps';
 `);
@@ -54,4 +54,11 @@ test('search forgives typos, umlauts, spacing and half words', () => {
 test('nonsense and empty input find nothing', () => {
   for (const q of ['', '   ', 'xqzv', '%%%', 'omas geheimtrank']) assert.equal(top(q), undefined, q);
   assert.equal(normalize('  Crème de Cassis! '), 'creme de cassis');
+});
+
+test('strong absinthe can be entered, up to 80 % and no further', () => {
+  assert.equal(get('Absinth').abv, 66);
+  assert.equal(stepAbv(66, 1), 66.5);
+  assert.equal(stepAbv(79.5, 1), 80);
+  assert.equal(stepAbv(80, 1), 80);
 });

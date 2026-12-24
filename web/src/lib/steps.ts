@@ -2,7 +2,8 @@
 export const VOL_MIN = 10;
 export const VOL_MAX = 2000;
 export const ABV_MIN = 0.5;
-export const ABV_MAX = 60;
+/** Strongest absinthes and overproof rums are just under 80 %. */
+export const ABV_MAX = 80;
 export const TIME_STEP_MIN = 15;
 
 export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
