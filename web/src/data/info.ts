@@ -40,6 +40,7 @@ export const INFO: InfoSection[] = [
           'Wasser verändert den Wert nicht. Die App merkt es sich nur für dich.',
         ],
       },
+      { h: 'Die Drink-Liste', p: 'Menge und Stärke in der Liste sind typische Werte, bei Cocktails aus üblichen Rezepten berechnet, ohne Schmelzwasser. Jede Bar schenkt anders ein. Wenn du es genauer weißt, passe den Drink an.' },
       { h: 'Was die App nicht wissen kann', p: 'Mageninhalt, Tagesform, Medikamente, Krankheiten und vieles mehr verschieben den echten Wert deutlich. Das Ergebnis ist eine Schätzung, kein Messwert. Kein Medizinprodukt, keine medizinische oder rechtliche Entscheidungsgrundlage.' },
       {
         h: 'Grenzwerte in Deutschland',
