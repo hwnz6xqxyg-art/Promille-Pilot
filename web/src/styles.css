@@ -307,9 +307,10 @@ button.log-main:active { background: var(--fill); }
 .logbook-route .is-right { text-align: right; }
 .logbook-route svg { color: #d9641f; }
 .logbook-chart { margin-top: 12px; }
-/* Always two lines, so the curve stays put under the finger. */
-.logbook-moment { min-height: 46px; text-align: center; font-size: 15px; line-height: 1.5; }
-.logbook-moment b, .logbook-moment span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Always three lines, so the curve stays put under the finger. */
+.logbook-moment { min-height: 68px; text-align: center; font-size: 15px; line-height: 1.5; }
+.logbook-moment b { display: block; white-space: nowrap; }
+.logbook-moment span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .logbook-moment b { font-weight: 700; }
 .logbook-curve { display: block; width: 100%; margin-top: 4px; cursor: ew-resize; -webkit-user-select: none; user-select: none; }
 #lbLine { stroke: rgba(20, 32, 63, 0.55); stroke-dasharray: 2 3; }
@@ -318,11 +319,6 @@ button.log-main:active { background: var(--fill); }
 .logbook-emoji { font-size: 16px; text-anchor: middle; }
 .logbook-count { font-size: 10px; font-weight: 700; fill: var(--ink); }
 .logbook-drop { fill: #1b86d8; }
-.logbook-wheel { height: 56px; margin: 8px 0 0; background: rgba(20, 32, 63, 0.08); touch-action: pan-y; }
-.logbook-wheel .tick-strip { inset: 36px 0 8px; background: linear-gradient(90deg, rgba(20, 32, 63, 0.35) 2px, transparent 2px) 50% 0 / 18px 100% repeat-x; }
-.logbook-wheel .tick-needle { top: 32px; bottom: 5px; }
-.logbook-belt { position: absolute; left: 50%; top: 4px; }
-.logbook-belt span { position: absolute; width: 28px; margin-left: -14px; font-size: 20px; line-height: 28px; text-align: center; }
 #lbCurve { fill: none; stroke: #2f62c9; stroke-width: 2.5; }
 #lbArea { fill: #dbe6f6; }
 .logbook-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 14px -18px 0; padding: 16px 18px 0; border-top: 2px dashed rgba(20, 32, 63, 0.2); position: relative; }
