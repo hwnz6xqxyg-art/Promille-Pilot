@@ -7,7 +7,7 @@ import { PRESETS, type DrinkPreset } from '../data/presets';
 import { CATALOG, CATEGORIES, type Category } from '../data/catalog';
 import { WATER_ML, type Store } from '../state/store';
 import { el, qs, setText } from '../lib/dom';
-import { fmtClock, fmtDrinkDetail, fmtDur, fmtN1 } from '../lib/format';
+import { fmtClock, fmtDrinkDetail, fmtDur } from '../lib/format';
 import { score, search } from '../lib/search';
 import { clamp, TIME_STEP_MIN } from '../lib/steps';
 import { attachSwipeToDismiss } from './sheetSwipe';
@@ -107,7 +107,7 @@ export class Sheet {
     const wrap = el('div', 'preset-row');
     const adjust = el('button', 'preset-edit');
     adjust.type = 'button';
-    adjust.setAttribute('aria-label', `Anpassen und als eigenen Drink speichern: ${p.name}, ${p.detail}`);
+    adjust.setAttribute('aria-label', `Anpassen und als eigenen Drink speichern: ${p.name}, ${fmtDrinkDetail(p.vol, p.abv)}`);
     adjust.innerHTML = ICON_EDIT;
     adjust.addEventListener('click', () => this.showCreate(() => this.create.loadNew(p)));
     wrap.append(presetRow(p, () => this.pick((t) => this.actions.addDrink(p, t))), adjust);
@@ -150,7 +150,7 @@ export class Sheet {
     };
 
     const water = plus(
-      presetRow({ e: '💧', name: 'Wasser', detail: `${fmtN1(WATER_ML)} ml` }, () => this.pick((t) => this.actions.addWater(t))),
+      presetRow({ e: '💧', name: 'Wasser', vol: WATER_ML }, () => this.pick((t) => this.actions.addWater(t))),
     );
     const waterBox = el('div', 'preset-group is-water');
     waterBox.append(water);
@@ -165,7 +165,7 @@ export class Sheet {
       edit.innerHTML = ICON_EDIT;
       edit.addEventListener('click', () => this.showCreate(() => this.create.loadEdit(c.id)));
       wrap.append(
-        presetRow({ e: c.e, name: c.name, detail: fmtDrinkDetail(c.vol, c.abv) }, () =>
+        presetRow(c, () =>
           this.pick((t) => this.actions.addDrink(c, t)),
         ),
         edit,

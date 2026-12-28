@@ -8,7 +8,7 @@ import { el, qs, setText } from '../lib/dom';
 import { ICON_CHEVRON } from './icons';
 import { RemoveAds } from './removeAds';
 import { closeOverlay, openOverlay } from './overlay';
-import { bodyControls, limitControls } from './profile';
+import { bodyControls, limitControls, unitControls } from './profile';
 
 export class Settings {
   private cover = qs<HTMLElement>('#settings');
@@ -19,6 +19,7 @@ export class Settings {
   constructor(store: Store) {
     bodyControls(qs('#setBody'), store);
     limitControls(qs('#setLimit'), store);
+    unitControls(qs('#setUnits'), store);
     qs('#infoList').append(...INFO.map(infoRow));
     setText(qs('#version'), `Promille-Pilot ${VERSION}${CHANNEL === 'beta' ? ' Beta' : ''}`);
     this.adPrivacy.addEventListener('click', () => void ads.openPrivacyOptions());

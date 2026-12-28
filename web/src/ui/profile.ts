@@ -4,6 +4,7 @@
  * the store, so two instances never disagree.
  */
 import type { Sex } from '../engine';
+import type { Units } from '../lib/units';
 import type { Store } from '../state/store';
 import { el, setText } from '../lib/dom';
 import { fmtDec } from '../lib/format';
@@ -32,6 +33,12 @@ export function bodyControls(root: HTMLElement, store: Store): void {
   });
   segment(root, store, 'Geschlecht (biologisch)', [['male', 'Männlich'], ['female', 'Weiblich']],
     () => store.profile.sex, (v) => store.setProfile({ sex: v as Sex }));
+}
+
+/** Display of amounts; weight and height stay metric. */
+export function unitControls(root: HTMLElement, store: Store): void {
+  segment(root, store, 'Mengen anzeigen in', [['metric', 'Liter, ml'], ['us', 'US (fl oz)']],
+    () => store.units, (v) => store.setUnits(v as Units));
 }
 
 /** Personal limit and the novice switch that overrides it. */

@@ -6,7 +6,7 @@
 import type { Store } from '../state/store';
 import type { StoredDrink, StoredWater } from '../state/persistence';
 import { el } from '../lib/dom';
-import { fmtClock, fmtDrinkDetail, fmtN1 } from '../lib/format';
+import { fmtClock, fmtDrinkDetail, fmtVol } from '../lib/format';
 import { ICON_EDIT, ICON_TRASH } from './icons';
 import { attachSwipeActions } from './rowSwipe';
 
@@ -63,7 +63,7 @@ export class LogList {
     const when = fmtClock(w.timestamp);
     const label = `Löschen: Wasser, ${when}`;
     const main = el('div', 'log-main');
-    main.append(this.text('💧', 'Wasser', `${fmtN1(w.volumeMl)} ml`), el('span', 'log-time num', when));
+    main.append(this.text('💧', 'Wasser', fmtVol(w.volumeMl)), el('span', 'log-time num', when));
     const trash = el('button', 'log-act is-button');
     trash.type = 'button';
     trash.innerHTML = ICON_TRASH;
