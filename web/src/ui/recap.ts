@@ -5,11 +5,12 @@
  */
 import { simulate, type Profile } from '../engine';
 import type { DrinkSession } from '../state/persistence';
+import type { Units } from '../lib/units';
 import type { Store } from '../state/store';
 import { logbookRemark } from '../data/copy';
 import { anchors, monotonePathD } from '../lib/curve';
 import { el, qs, setText } from '../lib/dom';
-import { count, fmtClock, fmtDate, fmtDayHint, fmtDrinkDetail, fmtN1, fmtP } from '../lib/format';
+import { count, fmtClock, fmtDate, fmtDayHint, fmtDrinkDetail, fmtP, fmtVol } from '../lib/format';
 import { ICON_CHEVRON, ICON_EDIT, ICON_TRASH } from './icons';
 import { LogList, type LogActions } from './log';
 import { pilotSvg } from './pilot';
@@ -34,7 +35,7 @@ export class Recap {
   private list = qs<HTMLElement>('#historyList');
   private log: LogList;
   private expanded = new Set<string>();
-  private drawn: { sessions: DrinkSession[]; profile: Profile } | null = null;
+  private drawn: { sessions: DrinkSession[]; profile: Profile; units: Units } | null = null;
 
   constructor(
     private store: Store,
@@ -48,7 +49,7 @@ export class Recap {
   }
 
   render(): void {
-    const { editing, drinks, profile } = this.store;
+    const { editing, drinks, profile, units } = this.store;
     this.editView.hidden = editing === null;
     this.view.hidden = editing !== null;
     if (editing) {
@@ -61,8 +62,9 @@ export class Recap {
       return;
     }
     qs<HTMLElement>('#recapRunning').hidden = drinks.length === 0;
-    if (this.drawn && this.drawn.sessions === this.store.sessions && this.drawn.profile === profile) return;
-    this.drawn = { sessions: this.store.sessions, profile };
+    const last = this.drawn;
+    if (last && last.sessions === this.store.sessions && last.profile === profile && last.units === units) return;
+    this.drawn = { sessions: this.store.sessions, profile, units };
 
     // Chronological (a reopened and re-closed evening keeps its place).
     const [latest, ...rest] = this.store.sessions.slice().sort((a, b) => b.startedAt - a.startedAt);
@@ -111,7 +113,7 @@ export class Recap {
     const box = el('div', 'entry-list');
     const rows = [
       ...s.drinks.map((d) => ({ t: d.timestamp, e: d.e, label: d.label, detail: fmtDrinkDetail(d.volumeMl, d.abvPercent) })),
-      ...s.waters.map((w) => ({ t: w.timestamp, e: '💧', label: 'Wasser', detail: `${fmtN1(w.volumeMl)} ml` })),
+      ...s.waters.map((w) => ({ t: w.timestamp, e: '💧', label: 'Wasser', detail: fmtVol(w.volumeMl) })),
     ].sort((a, b) => a.t - b.t);
     for (const r of rows) {
       const row = el('div', 'entry');

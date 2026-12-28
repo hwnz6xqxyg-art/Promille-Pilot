@@ -9,6 +9,7 @@ import { PRESETS, type DrinkPreset } from '../data/presets';
 import { recentKey, type Store } from '../state/store';
 import { el, qs, setText } from '../lib/dom';
 import { fmtClock, fmtDayHint, fmtDec, fmtDrinkDetail, fmtDur, fmtP } from '../lib/format';
+import type { Units } from '../lib/units';
 import { bindPressStates } from '../lib/motion';
 import { storageKey } from '../platform/channel';
 import { pilotSvg } from './pilot';
@@ -51,6 +52,8 @@ export class Now {
   private rows: Array<{ main: HTMLElement; sub: HTMLElement }> = [];
   private mood: Mood | null = null;
   private slots: DrinkPreset[] = [];
+  /** The units the quick drinks were last drawn in. */
+  private slotUnits: Units | null = null;
   private fcOpen = false;
   /** Varies the first line from day to day, then moves on with every entry. */
   private seedBase = new Date().getDate();
@@ -201,8 +204,9 @@ export class Now {
     const next = this.slots.length
       ? this.slots.map((p) => (keys.has(recentKey(p)) ? p : incoming.shift()!))
       : wanted;
-    if (this.slots.length && next.every((p, i) => p === this.slots[i])) return;
+    if (this.slotUnits === this.store.units && this.slots.length && next.every((p, i) => p === this.slots[i])) return;
     this.slots = next;
+    this.slotUnits = this.store.units;
 
     this.quick.replaceChildren(
       ...next.map((p) => {

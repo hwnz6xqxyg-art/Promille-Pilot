@@ -10,9 +10,9 @@ import { CATALOG, type CatalogDrink } from '../data/catalog';
 import type { DrinkPreset } from '../data/presets';
 import type { Store } from '../state/store';
 import { qs, setText } from '../lib/dom';
-import { fmtN1, fmtDrinkDetail } from '../lib/format';
+import { fmtN1, fmtDrinkDetail, fmtVol } from '../lib/format';
 import { search } from '../lib/search';
-import { ABV_MAX, ABV_MIN, stepAbv, stepVolume, VOL_MAX, VOL_MIN } from '../lib/steps';
+import { ABV_MAX, ABV_MIN, stepAbv, stepVolume } from '../lib/steps';
 
 const EMOJIS = ['🍺', '🍷', '🍸', '🍹', '🥃', '🍾', '🥂', '🍶', '🧉', '🍻', '🌾', '🍋', '☕', '🥤', '🧃'];
 
@@ -118,7 +118,7 @@ export class CreatePanel {
     const known = hit && hit.vol === this.vol && hit.abv === this.abv;
     this.suggestion = hit && !known ? hit : null;
     this.suggestBtn.hidden = !this.suggestion;
-    if (hit) setText(this.suggestBtn, `Typisch für ${hit.name}: ${hit.detail}. Übernehmen`);
+    if (hit) setText(this.suggestBtn, `Typisch für ${hit.name}: ${fmtDrinkDetail(hit.vol, hit.abv)}. Übernehmen`);
   }
 
   /** Takes amount, strength and symbol; the typed name stays the user's. */
@@ -169,10 +169,10 @@ export class CreatePanel {
   }
 
   private syncSteppers(): void {
-    setText(this.volLabel, `${fmtN1(this.vol)} ml`);
+    setText(this.volLabel, fmtVol(this.vol));
     setText(this.abvLabel, `${fmtN1(this.abv)} %`);
-    this.volMinus.disabled = this.vol <= VOL_MIN;
-    this.volPlus.disabled = this.vol >= VOL_MAX;
+    this.volMinus.disabled = stepVolume(this.vol, -1) === this.vol;
+    this.volPlus.disabled = stepVolume(this.vol, 1) === this.vol;
     this.abvMinus.disabled = this.abv <= ABV_MIN;
     this.abvPlus.disabled = this.abv >= ABV_MAX;
   }

@@ -3,6 +3,7 @@
  * Mutations persist synchronously and notify the app loop via onInvalidate.
  */
 import { simulate, type Profile } from '../engine';
+import { units, useUnits, type Units } from '../lib/units';
 import { PRESETS, type CustomDrink, type DrinkPreset } from '../data/presets';
 import {
   DrinkSession,
@@ -21,6 +22,7 @@ import {
   loadProfile,
   loadRecentDrinks,
   loadSessions,
+  loadUnits,
   loadWaters,
   saveAgeConfirmed,
   saveCustomDrinks,
@@ -31,6 +33,7 @@ import {
   saveProfile,
   saveRecentDrinks,
   saveSessions,
+  saveUnits,
   saveWaters,
 } from './persistence';
 
@@ -73,6 +76,7 @@ export class Store {
   private listeners: Array<() => void> = [];
 
   constructor(now: number) {
+    useUnits(loadUnits());
     this.profile = loadProfile();
     this.drinks = loadDrinks();
     this.waters = loadWaters();
@@ -113,6 +117,17 @@ export class Store {
 
   invalidate(): void {
     for (const fn of this.listeners) fn();
+  }
+
+  get units(): Units {
+    return units();
+  }
+
+  /** Changes the display only; every stored amount stays in millilitres. */
+  setUnits(u: Units): void {
+    useUnits(u);
+    saveUnits(u);
+    this.invalidate();
   }
 
   addDrink(p: DrinkPreset, timestamp: number): StoredDrink {

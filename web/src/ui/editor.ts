@@ -8,8 +8,8 @@ import { PRESETS } from '../data/presets';
 import type { Store } from '../state/store';
 import { qs, setText } from '../lib/dom';
 import type { StoredDrink } from '../state/persistence';
-import { fmtClock, fmtDrinkDetail, fmtN1 } from '../lib/format';
-import { ABV_MAX, ABV_MIN, clamp, stepAbv, stepVolume, TIME_STEP_MIN, VOL_MAX, VOL_MIN } from '../lib/steps';
+import { fmtClock, fmtDrinkDetail, fmtN1, fmtVol } from '../lib/format';
+import { ABV_MAX, ABV_MIN, clamp, stepAbv, stepVolume, TIME_STEP_MIN } from '../lib/steps';
 import { presetRow } from './presetRow';
 import { closeOverlay, openOverlay } from './overlay';
 import { attachSwipeToDismiss } from './sheetSwipe';
@@ -63,7 +63,7 @@ export class DrinkEditor {
   private renderSwapList(): void {
     this.swapList.replaceChildren(
       ...[...PRESETS, ...this.store.customDrinks].map((p) =>
-        presetRow({ ...p, detail: fmtDrinkDetail(p.vol, p.abv) }, () =>
+        presetRow(p, () =>
           this.patch({ e: p.e, label: p.name, volumeMl: p.vol, abvPercent: p.abv }),
         ),
       ),
@@ -123,13 +123,13 @@ export class DrinkEditor {
     setText(this.emoji, d.e);
     setText(this.name, d.label);
     setText(this.timeLabel, fmtClock(d.timestamp));
-    setText(this.volLabel, `${fmtN1(d.volumeMl)} ml`);
+    setText(this.volLabel, fmtVol(d.volumeMl));
     setText(this.abvLabel, `${fmtN1(d.abvPercent)} %`);
     const now = Date.now();
     this.timeMinus.disabled = d.timestamp <= now - PAST_MAX_MS;
     this.timePlus.disabled = d.timestamp >= now + FUTURE_MAX_MS;
-    this.volMinus.disabled = d.volumeMl <= VOL_MIN;
-    this.volPlus.disabled = d.volumeMl >= VOL_MAX;
+    this.volMinus.disabled = stepVolume(d.volumeMl, -1) === d.volumeMl;
+    this.volPlus.disabled = stepVolume(d.volumeMl, 1) === d.volumeMl;
     this.abvMinus.disabled = d.abvPercent <= ABV_MIN;
     this.abvPlus.disabled = d.abvPercent >= ABV_MAX;
     return true;

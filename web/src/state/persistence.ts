@@ -2,6 +2,7 @@
  * localStorage persistence — versioned keys, validated on load, defaults on any failure.
  * Key names come from storageKey(), so the beta never touches the live app's data.
  */
+import type { Units } from '../lib/units';
 import type { Profile } from '../engine';
 import { BETA_CONSERVATIVE, LIMIT_GENERAL } from '../engine';
 import type { CustomDrink, DrinkPreset } from '../data/presets';
@@ -43,6 +44,7 @@ const KEY_PROFILE = storageKey('profile');
 const KEY_DRINKS = storageKey('drinks');
 const KEY_WATERS = storageKey('waters');
 const KEY_NUDGE = storageKey('nudgeDismissed');
+const KEY_UNITS = storageKey('units');
 const KEY_ONBOARDED = storageKey('onboarded');
 const KEY_AGE = storageKey('ageConfirmed');
 const KEY_CUSTOM = storageKey('customDrinks');
@@ -94,6 +96,14 @@ function write(key: string, value: unknown): void {
   } catch {
     // storage full / private mode — the app still works, just without persistence
   }
+}
+
+export function loadUnits(): Units {
+  return read(KEY_UNITS) === 'us' ? 'us' : 'metric';
+}
+
+export function saveUnits(u: Units): void {
+  write(KEY_UNITS, u);
 }
 
 export function loadProfile(): Profile {

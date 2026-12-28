@@ -1,4 +1,5 @@
 /** German number, time and date formatting. */
+import { ML_PER_FL_OZ, units } from './units';
 
 const nf2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const nf1 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
@@ -22,14 +23,20 @@ export function fmtN1(v: number): string {
 /**
  * Preset-style volume·strength subtitle: liters for clean 100 ml multiples
  * ("0,5 l · 5 %"), cl for clean shots ("2 cl · 40 %"), else exact ml
- * ("250 ml · 9,5 %") — never rounds the volume misleadingly.
+ * ("250 ml · 9,5 %") — never rounds the volume misleadingly. US: "16,9 fl oz · 5 %".
  */
 export function fmtDrinkDetail(vol: number, abv: number): string {
   let volStr: string;
-  if (vol >= 100 && vol % 100 === 0) volStr = `${fmtN1(vol / 1000)} l`;
+  if (units() === 'us') volStr = fmtVol(vol);
+  else if (vol >= 100 && vol % 100 === 0) volStr = `${fmtN1(vol / 1000)} l`;
   else if (vol < 100 && vol % 10 === 0) volStr = `${fmtN1(vol / 10)} cl`;
   else volStr = `${fmtN1(vol)} ml`;
   return `${volStr} · ${fmtN1(abv)} %`;
+}
+
+/** "500 ml" or "16,9 fl oz", for steppers and water. */
+export function fmtVol(ml: number): string {
+  return units() === 'us' ? `${fmtN1(ml / ML_PER_FL_OZ)} fl oz` : `${fmtN1(ml)} ml`;
 }
 
 /** "23:41" (24h). */
