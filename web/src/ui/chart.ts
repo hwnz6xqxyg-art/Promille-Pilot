@@ -56,7 +56,7 @@ interface Cluster {
 const xOf = (t: number, g: Geom): number => PADL + ((t - g.tMin) / g.tSpan) * PLOT_W;
 const yOf = (v: number, g: Geom): number => PADT + (1 - Math.max(0, v) / g.yMax) * PLOT_H;
 
-function svgEl(tag: string, attrs: Record<string, string | number>, text?: string): SVGElement {
+export function svgEl(tag: string, attrs: Record<string, string | number>, text?: string): SVGElement {
   const n = document.createElementNS(SVGNS, tag);
   for (const k in attrs) n.setAttribute(k, String(attrs[k]));
   if (text !== undefined) n.textContent = text;
