@@ -318,8 +318,11 @@ button.log-main:active { background: var(--fill); }
 .logbook-emoji { font-size: 16px; text-anchor: middle; }
 .logbook-count { font-size: 10px; font-weight: 700; fill: var(--ink); }
 .logbook-drop { fill: #1b86d8; }
-.logbook-steps { display: flex; gap: 8px; margin-top: 6px; }
-.logbook-steps .btn { flex: 1; }
+.logbook-wheel { height: 56px; margin: 8px 0 0; background: rgba(20, 32, 63, 0.08); touch-action: pan-y; }
+.logbook-wheel .tick-strip { inset: 36px 0 8px; background: linear-gradient(90deg, rgba(20, 32, 63, 0.35) 2px, transparent 2px) 50% 0 / 18px 100% repeat-x; }
+.logbook-wheel .tick-needle { top: 32px; bottom: 5px; }
+.logbook-belt { position: absolute; left: 50%; top: 4px; }
+.logbook-belt span { position: absolute; width: 28px; margin-left: -14px; font-size: 20px; line-height: 28px; text-align: center; }
 #lbCurve { fill: none; stroke: #2f62c9; stroke-width: 2.5; }
 #lbArea { fill: #dbe6f6; }
 .logbook-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 14px -18px 0; padding: 16px 18px 0; border-top: 2px dashed rgba(20, 32, 63, 0.2); position: relative; }
