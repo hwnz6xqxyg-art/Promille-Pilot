@@ -306,10 +306,22 @@ button.log-main:active { background: var(--fill); }
 .logbook-route span { font-size: 13px; color: var(--ink-2); }
 .logbook-route .is-right { text-align: right; }
 .logbook-route svg { color: #d9641f; }
-.logbook-curve { display: block; width: 100%; height: 76px; margin-top: 8px; }
-#lbCurve { fill: none; stroke: #2f62c9; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.logbook-chart { margin-top: 12px; }
+/* Always two lines, so the curve stays put under the finger. */
+.logbook-moment { min-height: 46px; text-align: center; font-size: 15px; line-height: 1.5; }
+.logbook-moment b, .logbook-moment span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logbook-moment b { font-weight: 700; }
+.logbook-curve { display: block; width: 100%; margin-top: 4px; cursor: ew-resize; -webkit-user-select: none; user-select: none; }
+#lbLine { stroke: rgba(20, 32, 63, 0.55); stroke-dasharray: 2 3; }
+#lbDot { fill: #2f62c9; stroke: #fff; stroke-width: 2.5; }
+.logbook-tick { stroke: rgba(20, 32, 63, 0.45); }
+.logbook-emoji { font-size: 16px; text-anchor: middle; }
+.logbook-count { font-size: 10px; font-weight: 700; fill: var(--ink); }
+.logbook-drop { fill: #1b86d8; }
+.logbook-steps { display: flex; gap: 8px; margin-top: 6px; }
+.logbook-steps .btn { flex: 1; }
+#lbCurve { fill: none; stroke: #2f62c9; stroke-width: 2.5; }
 #lbArea { fill: #dbe6f6; }
-#lbWaterMarks { fill: #1b86d8; }
 .logbook-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 14px -18px 0; padding: 16px 18px 0; border-top: 2px dashed rgba(20, 32, 63, 0.2); position: relative; }
 /* boarding-pass notches */
 .logbook-facts::before, .logbook-facts::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); }

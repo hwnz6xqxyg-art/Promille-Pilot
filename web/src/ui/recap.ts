@@ -8,10 +8,10 @@ import type { DrinkSession } from '../state/persistence';
 import type { Units } from '../lib/units';
 import type { Store } from '../state/store';
 import { logbookRemark } from '../data/copy';
-import { anchors, monotonePathD } from '../lib/curve';
 import { el, qs, setText } from '../lib/dom';
 import { count, fmtClock, fmtDate, fmtDayHint, fmtDrinkDetail, fmtP, fmtVol } from '../lib/format';
 import { ICON_CHEVRON, ICON_EDIT, ICON_TRASH } from './icons';
+import { LogCurve, type LogEntry } from './logcurve';
 import { LogList, type LogActions } from './log';
 import { pilotSvg } from './pilot';
 import { attachSwipeActions } from './rowSwipe';
@@ -26,6 +26,14 @@ function soberAt(s: DrinkSession, profile: Profile): number | null {
   return s.soberAt ?? simulate(s.drinks, profile).soberTime;
 }
 
+/** Drinks and water of an evening in the order they were logged. */
+function entriesOf(s: DrinkSession): LogEntry[] {
+  return [
+    ...s.drinks.map((d) => ({ t: d.timestamp, e: d.e, label: d.label, detail: fmtDrinkDetail(d.volumeMl, d.abvPercent), water: false })),
+    ...s.waters.map((w) => ({ t: w.timestamp, e: '💧', label: 'Wasser', detail: fmtVol(w.volumeMl), water: true })),
+  ].sort((a, b) => a.t - b.t);
+}
+
 export class Recap {
   private view = qs<HTMLElement>('#recapView');
   private editView = qs<HTMLElement>('#editView');
@@ -34,6 +42,7 @@ export class Recap {
   private older = qs<HTMLElement>('#olderCard');
   private list = qs<HTMLElement>('#historyList');
   private log: LogList;
+  private curve = new LogCurve();
   private expanded = new Set<string>();
   private drawn: { sessions: DrinkSession[]; profile: Profile; units: Units } | null = null;
 
@@ -87,35 +96,14 @@ export class Recap {
     setText(qs('#lbSober'), sober === null ? '–' : fmtClock(sober));
     setText(qs('#lbSoberSub'), sober === null ? '' : nextDay(s.startedAt, sober));
     setText(qs('#lbRemark'), logbookRemark(s));
-    this.drawCurve(s);
+    this.curve.render(s, this.store.profile, entriesOf(s));
     qs('#lbEntries').replaceChildren(this.entries(s));
     qs('#lbActions').replaceChildren(...this.buttons(s));
   }
 
-  private drawCurve(s: DrinkSession): void {
-    const sim = simulate(s.drinks, this.store.profile);
-    if (sim.points.length < 2) return;
-    const t0 = sim.points[0].t;
-    const span = sim.points[sim.points.length - 1].t - t0 || 1;
-    const seg = anchors(sim.points, sim.peakTime, sim.peakBac);
-    const x = (t: number) => 6 + ((t - t0) / span) * 288;
-    const y = (v: number) => 62 - (v / (sim.peakBac || 1)) * 50;
-    const d = monotonePathD(seg.map((p) => x(p.t)), seg.map((p) => y(p.bac)));
-    qs('#lbCurve').setAttribute('d', d);
-    qs('#lbArea').setAttribute('d', `${d} L294,62 L6,62 Z`);
-    qs('#lbWaterMarks').innerHTML = s.waters
-      .map((w) => Math.max(6, Math.min(294, x(w.timestamp))).toFixed(1))
-      .map((cx) => `<path d="M${cx} 65q-4 5.5 0 7.5q4-2 0-7.5z"/>`)
-      .join('');
-  }
-
   private entries(s: DrinkSession): HTMLElement {
     const box = el('div', 'entry-list');
-    const rows = [
-      ...s.drinks.map((d) => ({ t: d.timestamp, e: d.e, label: d.label, detail: fmtDrinkDetail(d.volumeMl, d.abvPercent) })),
-      ...s.waters.map((w) => ({ t: w.timestamp, e: '💧', label: 'Wasser', detail: fmtVol(w.volumeMl) })),
-    ].sort((a, b) => a.t - b.t);
-    for (const r of rows) {
+    for (const r of entriesOf(s)) {
       const row = el('div', 'entry');
       row.append(
         el('span', 'entry-emoji', r.e),

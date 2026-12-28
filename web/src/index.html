@@ -150,9 +150,17 @@
               <div class="is-right"><b id="lbTo"></b><span>letzter Drink</span></div>
             </div>
           </div>
-          <svg class="logbook-curve" viewBox="0 0 300 76" preserveAspectRatio="none" aria-hidden="true">
-            <path id="lbArea" d=""></path><path id="lbCurve" d=""></path><g id="lbWaterMarks"></g>
-          </svg>
+          <div id="lbChart" class="logbook-chart">
+            <p class="logbook-moment num" aria-live="polite"><b id="lbWhen"></b><span id="lbWhat"></span></p>
+            <svg id="lbSvg" class="logbook-curve" viewBox="0 0 300 116" aria-hidden="true">
+              <path id="lbArea" d=""></path><path id="lbCurve" d=""></path><g id="lbMarks"></g>
+              <g id="lbCursor" hidden><line id="lbLine" y1="4" y2="78"></line><circle id="lbDot" r="5.5"></circle></g>
+            </svg>
+            <div class="logbook-steps" role="group" aria-label="Einträge durchgehen">
+              <button id="lbPrev" class="btn btn-quiet" type="button">Voriger</button>
+              <button id="lbNext" class="btn btn-quiet" type="button">Nächster</button>
+            </div>
+          </div>
           <dl class="logbook-facts num">
             <div><dt>Drinks</dt><dd id="lbDrinks"></dd></div>
             <div><dt>Wasser</dt><dd id="lbWater"></dd></div>
