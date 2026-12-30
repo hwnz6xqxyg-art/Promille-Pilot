@@ -1,7 +1,9 @@
+import { translatePage } from './lib/lang';
 import { App } from './app';
 import { ads } from './platform/ads';
 import { CHANNEL } from './platform/channel';
 
+translatePage();
 new App();
 
 // Layout hook for the ad area; nothing is shown until the UI calls ads.setVisible().

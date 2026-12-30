@@ -7,13 +7,15 @@
  * threshold, so it snaps silently without waking the rAF loop. The physics is
  * simulated on data changes and once per second, never per animation frame.
  */
+import { tr } from './lib/lang';
+import { drinkName } from './data/drinknames';
 import { adsAllowed } from './ads-policy';
 import { applicableLimit } from './engine';
 import { Store } from './state/store';
 import { bacSpring, shiftSpring, type SpringValue } from './lib/springs';
 import { bindPressStates, reducedMotion } from './lib/motion';
 import { qs, setText } from './lib/dom';
-import { count, fmtClock, fmtN1, fmtP } from './lib/format';
+import { count, fmtAbv, fmtClock, fmtClockLong, fmtDrinks, fmtP } from './lib/format';
 import { assess, type Mood } from './mood';
 import type { DrinkPreset } from './data/presets';
 import { ads } from './platform/ads';
@@ -93,7 +95,7 @@ export class App {
       },
       deleteSession: (s) => {
         store.removeSession(s.id);
-        this.toast.show('Abend gelöscht', 'Rückgängig', () => store.restoreSession(s));
+        this.toast.show(tr('Abend gelöscht', 'Evening deleted'), tr('Rückgängig', 'Undo'), () => store.restoreSession(s));
       },
     });
     qs('#editAdd').addEventListener('click', () => sheet.open());
@@ -142,7 +144,7 @@ export class App {
     const drink = store.addDrink(p, t);
     haptics.tap();
     this.now.react('drink');
-    this.toast.show(`${p.e} ${p.name} (${fmtN1(p.abv)} %) notiert, ${fmtClock(t)} Uhr`, 'Rückgängig', () =>
+    this.toast.show(`${p.e} ${drinkName(p.name)} (${fmtAbv(p.abv)}) ${tr('notiert', 'logged')}, ${fmtClockLong(t)}`, tr('Rückgängig', 'Undo'), () =>
       store.undoAdd(drink.id, { recentDrinks, customDrinks, nudgeDismissed }),
     );
   }
@@ -151,7 +153,7 @@ export class App {
     const water = this.store.addWater(t);
     haptics.success();
     this.now.react('water');
-    this.toast.show(`💧 Wasser notiert, ${fmtClock(t)} Uhr`, 'Rückgängig', () => this.store.removeWater(water.id));
+    this.toast.show(`💧 ${tr('Wasser notiert', 'Water logged')}, ${fmtClockLong(t)}`, tr('Rückgängig', 'Undo'), () => this.store.removeWater(water.id));
   }
 
   private deleteDrink(id: string): void {
@@ -159,7 +161,7 @@ export class App {
     if (!drink) return;
     this.store.removeDrink(id);
     haptics.tap();
-    this.toast.show(`${drink.e} ${drink.label} gelöscht`, 'Rückgängig', () => this.store.restoreDrink(drink));
+    this.toast.show(`${drink.e} ${drinkName(drink.label)} ${tr('gelöscht', 'deleted')}`, tr('Rückgängig', 'Undo'), () => this.store.restoreDrink(drink));
   }
 
   private deleteWater(id: string): void {
@@ -167,14 +169,14 @@ export class App {
     if (!water) return;
     this.store.removeWater(id);
     haptics.tap();
-    this.toast.show('💧 Wasser gelöscht', 'Rückgängig', () => this.store.restoreWater(water));
+    this.toast.show(tr('💧 Wasser gelöscht', '💧 Water deleted'), tr('Rückgängig', 'Undo'), () => this.store.restoreWater(water));
   }
 
   /** Closing resets the live value, so ask first while alcohol is still being broken down. */
   private askClose(): void {
     const close = () => {
       this.store.closeSession(Date.now());
-      this.toast.show('Abend im Logbuch', 'Ansehen', () => this.tabs.go('rueckblick'));
+      this.toast.show(tr('Abend im Logbuch', 'Evening saved to logbook'), tr('Ansehen', 'View'), () => this.tabs.go('rueckblick'));
     };
     const s = assess(this.store.drinks, this.store.profile, Date.now());
     if (s.mood === 'landed') {
@@ -184,10 +186,13 @@ export class App {
     const until = s.soberForecast?.time;
     this.confirm.ask(
       {
-        title: 'Jetzt schon abschließen?',
-        text: `Geschätzt sind noch ${fmtP(s.bac)} ‰ unterwegs${until ? `, 0,0 ‰ erst gegen ${fmtClock(until)} Uhr` : ''}. Nach dem Abschließen zeigt „Jetzt“ wieder 0,00 an, obwohl der Alkohol noch da ist.`,
-        cancel: 'Offen lassen',
-        ok: 'Abschließen',
+        title: tr('Jetzt schon abschließen?', 'Close it already?'),
+        text: tr(
+          `Geschätzt sind noch ${fmtP(s.bac)} ‰ unterwegs${until ? `, 0,0 ‰ erst gegen ${fmtClock(until)} Uhr` : ''}. Nach dem Abschließen zeigt „Jetzt“ wieder 0,00 an, obwohl der Alkohol noch da ist.`,
+          `There is still an estimated ${fmtP(s.bac)} ‰ in your blood${until ? `, back at 0.0 ‰ only around ${fmtClock(until)}` : ''}. Once closed, “Now” shows 0.00 again although the alcohol is still there.`,
+        ),
+        cancel: tr('Offen lassen', 'Keep open'),
+        ok: tr('Abschließen', 'Close'),
       },
       close,
     );
@@ -196,15 +201,18 @@ export class App {
   private askClear(): void {
     const { drinks, waters } = this.store;
     const parts = [
-      drinks.length ? count(drinks.length, 'Drink', 'Drinks') : '',
-      waters.length ? count(waters.length, 'Glas Wasser', 'Gläser Wasser') : '',
+      drinks.length ? fmtDrinks(drinks.length) : '',
+      waters.length ? count(waters.length, tr('Glas Wasser', 'glass of water'), tr('Gläser Wasser', 'glasses of water')) : '',
     ].filter(Boolean);
     this.confirm.ask(
       {
-        title: 'Alles löschen?',
-        text: `Gelöscht wird der heutige Abend: ${parts.join(' und ')}. Das lässt sich nicht rückgängig machen.`,
-        cancel: 'Abbrechen',
-        ok: 'Löschen',
+        title: tr('Alles löschen?', 'Delete everything?'),
+        text: tr(
+          `Gelöscht wird der heutige Abend: ${parts.join(' und ')}. Das lässt sich nicht rückgängig machen.`,
+          `This deletes tonight’s log: ${parts.join(' and ')}. It can’t be undone.`,
+        ),
+        cancel: tr('Abbrechen', 'Cancel'),
+        ok: tr('Löschen', 'Delete'),
       },
       () => {
         this.toast.hide(); // its undo would bring a single entry back into an empty log
@@ -264,7 +272,7 @@ export class App {
       qs<HTMLElement>('#closeSession').hidden = drinks.length === 0;
       setText(
         qs('#logCount'),
-        [drinks.length ? count(drinks.length, 'Drink', 'Drinks') : '', waters.length ? `${waters.length} Wasser` : '']
+        [drinks.length ? fmtDrinks(drinks.length) : '', waters.length ? `${waters.length} ${tr('Wasser', 'water')}` : '']
           .filter(Boolean)
           .join(' · '),
       );
@@ -298,12 +306,14 @@ export class App {
   private updateHeader(): void {
     const { drinks } = this.store;
     const tab = this.tabs.current;
-    let title = tab === 'verlauf' ? 'Verlauf' : 'Rückblick';
+    let title = tab === 'verlauf' ? tr('Verlauf', 'Chart') : tr('Rückblick', 'Recap');
     if (tab === 'jetzt') {
       const h = new Date().getHours();
       title = drinks.length
-        ? `An Bord seit ${fmtClock(Math.min(...drinks.map((d) => d.timestamp)))}`
-        : h >= 5 && h < 11 ? 'Guten Morgen' : h >= 11 && h < 18 ? 'Guten Tag' : 'Guten Abend';
+        ? `${tr('An Bord seit', 'On board since')} ${fmtClock(Math.min(...drinks.map((d) => d.timestamp)))}`
+        : h >= 5 && h < 11 ? tr('Guten Morgen', 'Good morning')
+          : h >= 11 && h < 18 ? tr('Guten Tag', h < 12 ? 'Good morning' : 'Good afternoon')
+          : tr('Guten Abend', 'Good evening');
     }
     setText(qs('#title'), title);
   }

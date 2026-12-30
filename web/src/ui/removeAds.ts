@@ -1,17 +1,18 @@
 /** "Remove ads" card in the settings (iOS app only): price, buy, restore, and what came of it. */
+import { tr } from '../lib/lang';
 import { purchases } from '../platform/purchases';
 import { qs, setText } from '../lib/dom';
 
 const BUY_TEXT = {
   bought: '',
   cancelled: '',
-  pending: 'Der Kauf wartet noch auf eine Freigabe. Danach verschwindet die Werbung von selbst.',
-  failed: 'Das hat nicht geklappt. Bitte versuch es später noch einmal.',
+  pending: tr('Der Kauf wartet noch auf eine Freigabe. Danach verschwindet die Werbung von selbst.', 'The purchase is waiting for approval. The ads then disappear by themselves.'),
+  failed: tr('Das hat nicht geklappt. Bitte versuch es später noch einmal.', 'That didn’t work. Please try again later.'),
 };
 const RESTORE_TEXT = {
   restored: '',
-  nothing: 'Für diesen Apple-Account gibt es keinen Kauf.',
-  failed: 'Das hat nicht geklappt. Bitte versuch es später noch einmal.',
+  nothing: tr('Für diesen Apple-Account gibt es keinen Kauf.', 'There is no purchase for this Apple Account.'),
+  failed: tr('Das hat nicht geklappt. Bitte versuch es später noch einmal.', 'That didn’t work. Please try again later.'),
 };
 
 export class RemoveAds {
@@ -58,13 +59,13 @@ export class RemoveAds {
     setText(
       this.text,
       owned
-        ? 'Danke! Deine App ist werbefrei.'
-        : 'Einmal zahlen, dauerhaft ohne Werbung. Alles andere kann die App auch so.',
+        ? tr('Danke! Deine App ist werbefrei.', 'Thank you! Your app is ad-free.')
+        : tr('Einmal zahlen, dauerhaft ohne Werbung. Alles andere kann die App auch so.', 'Pay once, no ads for good. Everything else works without it.'),
     );
     this.buyBtn.hidden = owned;
     this.restoreBtn.hidden = owned;
     this.buyBtn.disabled = this.busy || this.price === null;
     this.restoreBtn.disabled = this.busy;
-    setText(this.buyBtn, this.price === null ? 'Gerade nicht verfügbar' : `Werbung entfernen · ${this.price}`);
+    setText(this.buyBtn, this.price === null ? tr('Gerade nicht verfügbar', 'Not available right now') : `${tr('Werbung entfernen', 'Remove ads')} · ${this.price}`);
   }
 }

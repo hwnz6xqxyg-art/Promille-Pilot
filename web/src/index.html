@@ -21,18 +21,18 @@
     <div id="sky" class="sky" aria-hidden="true"></div>
 
     <header class="header">
-      <h1 id="title" class="title num">Guten Abend</h1>
+      <h1 id="title" class="title num" data-en="Good evening">Guten Abend</h1>
       <span id="betaTag" class="beta-tag" hidden>Beta</span>
-      <button id="settingsBtn" class="icon-btn" type="button" data-press="icon" aria-label="Profil und Infos">
+      <button id="settingsBtn" class="icon-btn" type="button" data-press="icon" aria-label="Profil und Infos" data-en-label="Profile and info">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.3L10.6 2.5L13.4 2.5L13.6 5.3L15.6 6.1L17.7 4.3L19.7 6.3L17.9 8.4L18.7 10.4L21.5 10.6L21.5 13.4L18.7 13.6L17.9 15.6L19.7 17.7L17.7 19.7L15.6 17.9L13.6 18.7L13.4 21.5L10.6 21.5L10.4 18.7L8.4 17.9L6.3 19.7L4.3 17.7L6.1 15.6L5.3 13.6L2.5 13.4L2.5 10.6L5.3 10.4L6.1 8.4L4.3 6.3L6.3 4.3L8.4 6.1Z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </header>
 
     <!-- ===== Jetzt ===== -->
     <main id="panel-jetzt" class="panel" role="tabpanel" aria-labelledby="tab-jetzt">
-      <section class="hero" aria-label="Aktuelle Schätzung">
+      <section class="hero" aria-label="Aktuelle Schätzung" data-en-label="Current estimate">
         <div class="hero-level">
-          <div class="hero-label">jetzt geschätzt</div>
+          <div class="hero-label" data-en="estimated now">jetzt geschätzt</div>
           <div class="hero-value num"><span id="bacValue">0,00</span><small>‰</small></div>
           <div class="hero-status" aria-live="polite">
             <b id="statusWord"></b>
@@ -47,48 +47,48 @@
         <div id="nudge" class="nudge" hidden>
           <p id="nudgeText"></p>
           <div class="nudge-actions">
-            <button id="nudgeWater" class="btn btn-water" type="button">💧 Glas Wasser notieren</button>
-            <button id="nudgeLater" class="btn btn-paper" type="button">Später</button>
+            <button id="nudgeWater" class="btn btn-water" type="button" data-en="💧 Log a glass of water">💧 Glas Wasser notieren</button>
+            <button id="nudgeLater" class="btn btn-paper" type="button" data-en="Later">Später</button>
           </div>
         </div>
       </div>
 
-      <section id="forecast" class="forecast" aria-label="Prognose" hidden>
+      <section id="forecast" class="forecast" aria-label="Prognose" data-en-label="Forecast" hidden>
         <div class="tiles">
           <div id="tileLimit" class="tile"><span class="tile-label"></span><b class="tile-main num"></b><span class="tile-sub num"></span></div>
-          <div id="tileSober" class="tile"><span class="tile-label">geschätzt 0,0&nbsp;‰</span><b class="tile-main num"></b><span class="tile-sub num"></span></div>
+          <div id="tileSober" class="tile"><span class="tile-label" data-en="estimated 0.0&nbsp;‰">geschätzt 0,0&nbsp;‰</span><b class="tile-main num"></b><span class="tile-sub num"></span></div>
         </div>
         <button id="fcToggle" class="fc-toggle" type="button" aria-expanded="false" aria-controls="fcRows">
-          <span>Alle Grenzwerte</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          <span data-en="All limits">Alle Grenzwerte</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div id="fcRows" class="fc-rows" hidden></div>
       </section>
-      <p class="disclaimer">Nur Schätzung. Nie Grundlage fürs Fahren.</p>
+      <p class="disclaimer" data-en="Only an estimate. Never a basis for driving.">Nur Schätzung. Nie Grundlage fürs Fahren.</p>
 
       <section class="quick" aria-labelledby="quickTitle">
-        <h2 id="quickTitle" class="section-title">Schnell notieren</h2>
+        <h2 id="quickTitle" class="section-title" data-en="Quick log">Schnell notieren</h2>
         <div id="quickDrinks" class="quick-row"></div>
         <div class="quick-row is-two">
-          <button id="quickWater" class="quick-wide is-water" type="button" data-press="button"><span aria-hidden="true">💧</span>Wasser</button>
-          <button id="quickMore" class="quick-wide" type="button" data-press="button" aria-haspopup="dialog">Mehr Drinks</button>
+          <button id="quickWater" class="quick-wide is-water" type="button" data-press="button" data-en="<span aria-hidden='true'>💧</span>Water"><span aria-hidden="true">💧</span>Wasser</button>
+          <button id="quickMore" class="quick-wide" type="button" data-press="button" aria-haspopup="dialog" data-en="More drinks">Mehr Drinks</button>
         </div>
       </section>
 
       <section id="preflight" class="card preflight" aria-labelledby="preflightTitle">
-        <h2 id="preflightTitle" class="section-title">Check vor dem Start</h2>
+        <h2 id="preflightTitle" class="section-title" data-en="Pre-flight check">Check vor dem Start</h2>
         <ul>
-          <li><b>Was gegessen?</b> Leerer Magen ist ein schlechter Co-Pilot.</li>
-          <li><b>Wasser in Reichweite?</b> Zwischen zwei Drinks passt immer eins.</li>
-          <li><b>Heimweg geklärt?</b> Bahn, Taxi oder jemand, der nüchtern bleibt.</li>
+          <li data-en="<b>Eaten something?</b> An empty stomach is a poor co-pilot."><b>Was gegessen?</b> Leerer Magen ist ein schlechter Co-Pilot.</li>
+          <li data-en="<b>Water within reach?</b> There’s always room for one between drinks."><b>Wasser in Reichweite?</b> Zwischen zwei Drinks passt immer eins.</li>
+          <li data-en="<b>Ride home sorted?</b> Train, taxi or someone who stays sober."><b>Heimweg geklärt?</b> Bahn, Taxi oder jemand, der nüchtern bleibt.</li>
         </ul>
       </section>
 
       <section id="logCard" class="card log-card" aria-labelledby="logTitle" hidden>
-        <div class="card-head"><h2 id="logTitle" class="section-title">Heute notiert</h2><span id="logCount" class="card-meta num"></span></div>
+        <div class="card-head"><h2 id="logTitle" class="section-title" data-en="Logged tonight">Heute notiert</h2><span id="logCount" class="card-meta num"></span></div>
         <div id="logList" class="log-list"></div>
         <div class="card-foot">
-          <button id="closeSession" class="btn btn-quiet" type="button">Abend abschließen</button>
-          <button id="clearAll" class="btn btn-quiet is-danger" type="button">Alle löschen</button>
+          <button id="closeSession" class="btn btn-quiet" type="button" data-en="Close evening">Abend abschließen</button>
+          <button id="clearAll" class="btn btn-quiet is-danger" type="button" data-en="Delete all">Alle löschen</button>
         </div>
       </section>
     </main>
@@ -97,15 +97,15 @@
     <main id="panel-verlauf" class="panel" role="tabpanel" aria-labelledby="tab-verlauf" hidden>
       <div id="chartEmpty" class="empty">
         <div class="empty-pilot sky-ready"><div id="verlaufPilot"></div></div>
-        <h2>Noch keine Flugkurve</h2>
-        <p>Sobald du auf „Jetzt“ etwas notierst, zeichne ich hier mit.</p>
+        <h2 data-en="No flight path yet">Noch keine Flugkurve</h2>
+        <p data-en="As soon as you log something under “Now”, I’ll plot it here.">Sobald du auf „Jetzt“ etwas notierst, zeichne ich hier mit.</p>
       </div>
-      <section id="chartBody" class="card chart-card" aria-label="Promilleverlauf" hidden>
+      <section id="chartBody" class="card chart-card" aria-label="Promilleverlauf" data-en-label="Blood alcohol curve" hidden>
         <div id="scrubReadout" class="readout">
           <div id="scrubWhen" class="readout-when num"></div>
-          <div class="readout-value num"><span id="scrubValue">0,00</span><small>‰ geschätzt</small></div>
+          <div class="readout-value num"><span id="scrubValue">0,00</span><small data-en="‰ estimated">‰ geschätzt</small></div>
         </div>
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 370 272" role="img" aria-label="Promilleverlauf">
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 370 272" role="img" aria-label="Promilleverlauf" data-en-label="Blood alcohol curve">
           <defs>
             <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="#6fc3ff" stop-opacity=".42"></stop>
@@ -126,14 +126,14 @@
           <div id="tickStrip" class="tick-strip"></div>
           <div class="tick-needle"></div>
         </div>
-        <div class="scrub-buttons" role="group" aria-label="Zeitpunkt wählen">
-          <button id="scrubBack" class="btn btn-quiet num" type="button" aria-label="15 Minuten zurück">−15 min</button>
-          <button id="scrubNow" class="btn btn-quiet" type="button">Jetzt</button>
-          <button id="scrubAhead" class="btn btn-quiet num" type="button" aria-label="15 Minuten vor">+15 min</button>
+        <div class="scrub-buttons" role="group" aria-label="Zeitpunkt wählen" data-en-label="Choose a time">
+          <button id="scrubBack" class="btn btn-quiet num" type="button" aria-label="15 Minuten zurück" data-en-label="15 minutes back">−15 min</button>
+          <button id="scrubNow" class="btn btn-quiet" type="button" data-en="Now">Jetzt</button>
+          <button id="scrubAhead" class="btn btn-quiet num" type="button" aria-label="15 Minuten vor" data-en-label="15 minutes ahead">+15 min</button>
         </div>
-        <p class="hint">Zieh über Kurve oder Skala, um vor- und zurückzublicken. Die Tropfen sind dein Wasser, es verändert die Kurve nicht.</p>
+        <p class="hint" data-en="Drag the curve or the scale to look back and ahead. The drops are your water; it doesn’t change the curve.">Zieh über Kurve oder Skala, um vor- und zurückzublicken. Die Tropfen sind dein Wasser, es verändert die Kurve nicht.</p>
       </section>
-      <p class="disclaimer">Nur Schätzung. Nie Grundlage fürs Fahren.</p>
+      <p class="disclaimer" data-en="Only an estimate. Never a basis for driving.">Nur Schätzung. Nie Grundlage fürs Fahren.</p>
     </main>
 
     <!-- ===== Rückblick ===== -->
@@ -142,59 +142,59 @@
         <article id="logbook" class="logbook" aria-labelledby="lbTitle">
           <div id="recapPilot" class="logbook-pilot"></div>
           <div class="logbook-top">
-            <h2 id="lbTitle">Dein Logbuch</h2>
+            <h2 id="lbTitle" data-en="Your logbook">Dein Logbuch</h2>
             <div id="lbDate" class="logbook-date"></div>
             <div class="logbook-route num">
-              <div><b id="lbFrom"></b><span>erster Drink</span></div>
+              <div><b id="lbFrom"></b><span data-en="first drink">erster Drink</span></div>
               <svg width="58" height="24" viewBox="0 0 58 24" aria-hidden="true"><path d="M2 12H56" stroke="currentColor" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".5"/><path d="M38 12c0-1.3-1.1-1.8-2.4-1.800h-5L25 2h-3l2.6 8.200h-4.400L18 7.500h-2l1.2 4.5-1.2 4.500h2l2.2-2.700h4.400L22 22h3l5.6-8.200h5c1.3 0 2.4-.5 2.4-1.800z" fill="currentColor"/></svg>
-              <div class="is-right"><b id="lbTo"></b><span>letzter Drink</span></div>
+              <div class="is-right"><b id="lbTo"></b><span data-en="last drink">letzter Drink</span></div>
             </div>
           </div>
           <div id="lbChart" class="logbook-chart">
             <p class="logbook-moment num" aria-live="polite"><b id="lbWhen"></b><span id="lbWhat"></span></p>
-            <svg id="lbSvg" class="logbook-curve" viewBox="0 0 300 116" role="slider" tabindex="0" aria-label="Zeitpunkt des Abends" aria-valuemin="1">
+            <svg id="lbSvg" class="logbook-curve" viewBox="0 0 300 116" role="slider" tabindex="0" aria-label="Zeitpunkt des Abends" data-en-label="Moment of the evening" aria-valuemin="1">
               <path id="lbArea" d=""></path><path id="lbCurve" d=""></path><g id="lbMarks"></g>
               <g id="lbCursor" hidden><line id="lbLine" y1="4" y2="78"></line><circle id="lbDot" r="5.5"></circle></g>
             </svg>
           </div>
           <dl class="logbook-facts num">
-            <div><dt>Drinks</dt><dd id="lbDrinks"></dd></div>
-            <div><dt>Wasser</dt><dd id="lbWater"></dd></div>
-            <div><dt>Höchstwert, geschätzt</dt><dd id="lbPeak"></dd></div>
-            <div><dt>0,0&nbsp;‰, geschätzt ab</dt><dd><span id="lbSober"></span> <small id="lbSoberSub"></small></dd></div>
+            <div><dt data-en="Drinks">Drinks</dt><dd id="lbDrinks"></dd></div>
+            <div><dt data-en="Water">Wasser</dt><dd id="lbWater"></dd></div>
+            <div><dt data-en="Peak, estimated">Höchstwert, geschätzt</dt><dd id="lbPeak"></dd></div>
+            <div><dt data-en="0.0&nbsp;‰, estimated from">0,0&nbsp;‰, geschätzt ab</dt><dd><span id="lbSober"></span> <small id="lbSoberSub"></small></dd></div>
           </dl>
           <p id="lbRemark" class="logbook-remark"></p>
-          <details class="logbook-more"><summary>Alle Einträge <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div id="lbEntries"></div></details>
+          <details class="logbook-more"><summary><span data-en="All entries">Alle Einträge</span> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div id="lbEntries"></div></details>
           <div id="lbActions" class="btn-row"></div>
         </article>
 
         <div id="recapEmpty" class="empty">
           <div class="empty-pilot sky-landed"><div id="recapEmptyPilot"></div></div>
-          <h2>Das Logbuch ist noch leer</h2>
-          <p>Am Morgen danach findest du hier deinen Abend: Drinks, Wasser und wann du geschätzt wieder bei 0,0&nbsp;‰ warst.</p>
+          <h2 data-en="The logbook is still empty">Das Logbuch ist noch leer</h2>
+          <p data-en="The morning after, you’ll find your evening here: drinks, water and when you were back at an estimated 0.0&nbsp;‰.">Am Morgen danach findest du hier deinen Abend: Drinks, Wasser und wann du geschätzt wieder bei 0,0&nbsp;‰ warst.</p>
         </div>
 
         <section id="recapRunning" class="card running" hidden>
-          <p>Dein aktueller Abend läuft noch. Er landet von selbst hier, sobald er 12&nbsp;Stunden her ist und du geschätzt bei 0,0&nbsp;‰ bist.</p>
-          <button id="recapClose" class="btn btn-quiet" type="button">Jetzt abschließen</button>
+          <p data-en="Your current evening is still running. It moves here by itself once it is 12&nbsp;hours old and your estimate is back at 0.0&nbsp;‰.">Dein aktueller Abend läuft noch. Er landet von selbst hier, sobald er 12&nbsp;Stunden her ist und du geschätzt bei 0,0&nbsp;‰ bist.</p>
+          <button id="recapClose" class="btn btn-quiet" type="button" data-en="Close it now">Jetzt abschließen</button>
         </section>
 
         <section id="olderCard" class="card" aria-labelledby="olderTitle" hidden>
-          <div class="card-head"><h2 id="olderTitle" class="section-title">Frühere Abende</h2></div>
+          <div class="card-head"><h2 id="olderTitle" class="section-title" data-en="Earlier evenings">Frühere Abende</h2></div>
           <div id="historyList" class="history-list"></div>
         </section>
       </div>
 
       <section id="editView" class="card edit-view" aria-labelledby="editViewTitle" hidden>
-        <div class="card-head"><h2 id="editViewTitle" class="section-title">Abend bearbeiten</h2><span id="editViewDate" class="card-meta num"></span></div>
+        <div class="card-head"><h2 id="editViewTitle" class="section-title" data-en="Edit evening">Abend bearbeiten</h2><span id="editViewDate" class="card-meta num"></span></div>
         <p id="editViewPeak" class="edit-peak num"></p>
         <div id="editLog" class="log-list"></div>
         <div class="btn-row">
-          <button id="editAdd" class="btn btn-quiet" type="button" aria-haspopup="dialog">Nachtragen</button>
-          <button id="editFinish" class="btn btn-primary" type="button">Fertig</button>
+          <button id="editAdd" class="btn btn-quiet" type="button" aria-haspopup="dialog" data-en="Add entry">Nachtragen</button>
+          <button id="editFinish" class="btn btn-primary" type="button" data-en="Done">Fertig</button>
         </div>
       </section>
-      <p class="disclaimer">Alle Werte sind Schätzungen. Müdigkeit und Restalkohol zählen auch am Morgen.</p>
+      <p class="disclaimer" data-en="All values are estimates. Tiredness and leftover alcohol still count in the morning.">Alle Werte sind Schätzungen. Müdigkeit und Restalkohol zählen auch am Morgen.</p>
     </main>
   </div>
 
@@ -207,19 +207,19 @@
     <i aria-hidden="true"></i>
   </div>
 
-  <nav id="tabbar" class="tabbar" aria-label="Bereiche">
+  <nav id="tabbar" class="tabbar" aria-label="Bereiche" data-en-label="Sections">
     <div class="tabbar-inner" role="tablist">
       <button id="tab-jetzt" class="tab" role="tab" type="button" aria-controls="panel-jetzt">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 18a9 9 0 1 1 15 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.3" fill="currentColor"/></svg>
-        <span>Jetzt</span>
+        <span data-en="Now">Jetzt</span>
       </button>
       <button id="tab-verlauf" class="tab" role="tab" type="button" aria-controls="panel-verlauf">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M3 16c4 0 4.5-10 8.5-10S16 14 21 15"/></svg>
-        <span>Verlauf</span>
+        <span data-en="Chart">Verlauf</span>
       </button>
       <button id="tab-rueckblick" class="tab" role="tab" type="button" aria-controls="panel-rueckblick">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/><path d="M9.5 8h5.5"/></svg>
-        <span>Rückblick</span>
+        <span data-en="Recap">Rückblick</span>
       </button>
     </div>
   </nav>
@@ -230,97 +230,97 @@
     <div class="sheet-handle" aria-hidden="true"></div>
     <div class="sheet-view sheet-browse">
       <div class="sheet-head">
-        <h2 id="sheetTitle" class="sheet-title" tabindex="-1">Was gab’s?</h2>
-        <button id="sheetClose" class="icon-btn" type="button" aria-label="Schließen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        <h2 id="sheetTitle" class="sheet-title" tabindex="-1" data-en="What did you have?">Was gab’s?</h2>
+        <button id="sheetClose" class="icon-btn" type="button" aria-label="Schließen" data-en-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
       </div>
       <div class="edit-row">
-        <span class="edit-label">Wann?</span>
+        <span class="edit-label" data-en="When?">Wann?</span>
         <div class="stepper">
-          <button id="agoMinus" class="step-btn" type="button" aria-label="15 Minuten früher">−</button>
+          <button id="agoMinus" class="step-btn" type="button" aria-label="15 Minuten früher" data-en-label="15 minutes earlier">−</button>
           <output id="agoLabel" class="step-value num" aria-live="polite">–</output>
-          <button id="agoPlus" class="step-btn" type="button" aria-label="15 Minuten später">+</button>
+          <button id="agoPlus" class="step-btn" type="button" aria-label="15 Minuten später" data-en-label="15 minutes later">+</button>
         </div>
       </div>
       <div class="search-row">
         <input id="drinkSearch" class="text-input" type="text" inputmode="search" enterkeyhint="search" maxlength="40"
-               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Drink suchen" placeholder="Drink suchen, z. B. Mojito">
-        <button id="drinkSearchClear" class="search-clear" type="button" aria-label="Suche leeren" hidden><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Drink suchen" data-en-label="Search drinks" placeholder="Drink suchen, z. B. Mojito" data-en-placeholder="Search, e.g. Mojito">
+        <button id="drinkSearchClear" class="search-clear" type="button" aria-label="Suche leeren" data-en-label="Clear search" hidden><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         <span id="searchStatus" class="sr-only" role="status"></span>
       </div>
       <div id="presetList" class="preset-list sheet-scroll"></div>
     </div>
     <div class="sheet-view sheet-create">
       <div class="sheet-head">
-        <button id="customBack" class="icon-btn" type="button" aria-label="Zurück">
+        <button id="customBack" class="icon-btn" type="button" aria-label="Zurück" data-en-label="Back">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
-        <h2 id="customTitle" class="sheet-title">Eigener Drink</h2>
+        <h2 id="customTitle" class="sheet-title" data-en="Own drink">Eigener Drink</h2>
       </div>
       <div class="sheet-scroll">
         <input id="customName" class="text-input" type="text" maxlength="24" enterkeyhint="done"
-               autocomplete="off" autocapitalize="words" aria-label="Name" placeholder="Name, z. B. Espresso Martini">
+               autocomplete="off" autocapitalize="words" aria-label="Name" data-en-label="Name" placeholder="Name, z. B. Espresso Martini" data-en-placeholder="Name, e.g. Espresso Martini">
         <button id="customSuggest" class="suggest-btn" type="button" hidden></button>
-        <div id="customEmojiGrid" class="emoji-grid" role="radiogroup" aria-label="Symbol"></div>
+        <div id="customEmojiGrid" class="emoji-grid" role="radiogroup" aria-label="Symbol" data-en-label="Symbol"></div>
         <div class="edit-row">
-        <span class="edit-label">Menge</span>
+        <span class="edit-label" data-en="Amount">Menge</span>
         <div class="stepper">
-          <button id="customVolMinus" class="step-btn" type="button" aria-label="Weniger">−</button>
+          <button id="customVolMinus" class="step-btn" type="button" aria-label="Weniger" data-en-label="Less">−</button>
           <output id="customVolLabel" class="step-value num" aria-live="polite">–</output>
-          <button id="customVolPlus" class="step-btn" type="button" aria-label="Mehr">+</button>
+          <button id="customVolPlus" class="step-btn" type="button" aria-label="Mehr" data-en-label="More">+</button>
         </div>
       </div>
         <div class="edit-row">
-        <span class="edit-label">Stärke</span>
+        <span class="edit-label" data-en="Strength">Stärke</span>
         <div class="stepper">
-          <button id="customAbvMinus" class="step-btn" type="button" aria-label="Schwächer">−</button>
+          <button id="customAbvMinus" class="step-btn" type="button" aria-label="Schwächer" data-en-label="Weaker">−</button>
           <output id="customAbvLabel" class="step-value num" aria-live="polite">–</output>
-          <button id="customAbvPlus" class="step-btn" type="button" aria-label="Stärker">+</button>
+          <button id="customAbvPlus" class="step-btn" type="button" aria-label="Stärker" data-en-label="Stronger">+</button>
         </div>
       </div>
       </div>
       <div class="btn-row">
-        <button id="customDelete" class="btn btn-quiet is-danger" type="button" hidden>Löschen</button>
-        <button id="customSave" class="btn btn-primary" type="button">Speichern</button>
+        <button id="customDelete" class="btn btn-quiet is-danger" type="button" hidden data-en="Delete">Löschen</button>
+        <button id="customSave" class="btn btn-primary" type="button" data-en="Save">Speichern</button>
       </div>
     </div>
   </div>
 
   <!-- Edit sheet -->
   <div id="editBackdrop" class="backdrop"></div>
-  <div id="editSheet" class="sheet" role="dialog" aria-modal="true" aria-label="Drink bearbeiten">
+  <div id="editSheet" class="sheet" role="dialog" aria-modal="true" aria-label="Drink bearbeiten" data-en-label="Edit drink">
     <div class="sheet-handle" aria-hidden="true"></div>
     <div class="sheet-head">
-      <h2 class="sheet-title"><span id="editEmoji">🍺</span> <span id="editName">Bier</span></h2>
+      <h2 class="sheet-title"><span id="editEmoji">🍺</span> <span id="editName" data-en="Beer">Bier</span></h2>
     </div>
     <div class="edit-row">
-        <span class="edit-label">Uhrzeit</span>
+        <span class="edit-label" data-en="Time">Uhrzeit</span>
         <div class="stepper">
-          <button id="editTimeMinus" class="step-btn" type="button" aria-label="15 Minuten früher">−</button>
+          <button id="editTimeMinus" class="step-btn" type="button" aria-label="15 Minuten früher" data-en-label="15 minutes earlier">−</button>
           <output id="editTimeLabel" class="step-value num" aria-live="polite">–</output>
-          <button id="editTimePlus" class="step-btn" type="button" aria-label="15 Minuten später">+</button>
+          <button id="editTimePlus" class="step-btn" type="button" aria-label="15 Minuten später" data-en-label="15 minutes later">+</button>
         </div>
       </div>
     <div class="edit-row">
-        <span class="edit-label">Menge</span>
+        <span class="edit-label" data-en="Amount">Menge</span>
         <div class="stepper">
-          <button id="editVolMinus" class="step-btn" type="button" aria-label="Weniger">−</button>
+          <button id="editVolMinus" class="step-btn" type="button" aria-label="Weniger" data-en-label="Less">−</button>
           <output id="editVolLabel" class="step-value num" aria-live="polite">–</output>
-          <button id="editVolPlus" class="step-btn" type="button" aria-label="Mehr">+</button>
+          <button id="editVolPlus" class="step-btn" type="button" aria-label="Mehr" data-en-label="More">+</button>
         </div>
       </div>
     <div class="edit-row">
-        <span class="edit-label">Stärke</span>
+        <span class="edit-label" data-en="Strength">Stärke</span>
         <div class="stepper">
-          <button id="editAbvMinus" class="step-btn" type="button" aria-label="Schwächer">−</button>
+          <button id="editAbvMinus" class="step-btn" type="button" aria-label="Schwächer" data-en-label="Weaker">−</button>
           <output id="editAbvLabel" class="step-value num" aria-live="polite">–</output>
-          <button id="editAbvPlus" class="step-btn" type="button" aria-label="Stärker">+</button>
+          <button id="editAbvPlus" class="step-btn" type="button" aria-label="Stärker" data-en-label="Stronger">+</button>
         </div>
       </div>
-    <div class="group-label">War doch was anderes?</div>
+    <div class="group-label" data-en="Was it something else?">War doch was anderes?</div>
     <div id="editPresetList" class="preset-group sheet-scroll"></div>
     <div class="btn-row">
-      <button id="editDelete" class="btn btn-quiet is-danger" type="button">Löschen</button>
-      <button id="editDone" class="btn btn-primary" type="button">Fertig</button>
+      <button id="editDelete" class="btn btn-quiet is-danger" type="button" data-en="Delete">Löschen</button>
+      <button id="editDone" class="btn btn-primary" type="button" data-en="Done">Fertig</button>
     </div>
   </div>
 
@@ -328,56 +328,58 @@
   <div id="settings" class="cover" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="cover-inner">
       <div class="cover-head">
-        <h2 id="settingsTitle" class="title" tabindex="-1">Dein Profil</h2>
-        <button id="settingsClose" class="icon-btn" type="button" aria-label="Schließen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        <h2 id="settingsTitle" class="title" tabindex="-1" data-en="Your profile">Dein Profil</h2>
+        <button id="settingsClose" class="icon-btn" type="button" aria-label="Schließen" data-en-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
       </div>
       <section class="card controls" id="setBody"></section>
       <section class="card controls" id="setLimit"></section>
       <section class="card controls" id="setUnits"></section>
+      <section class="card controls" id="setLang"></section>
       <section class="card remove-ads" id="removeAds" hidden>
-        <h3 class="row-title">Ohne Werbung</h3>
+        <h3 class="row-title" data-en="No ads">Ohne Werbung</h3>
         <p id="removeAdsText" class="remove-ads-text"></p>
         <button id="removeAdsBuy" class="btn btn-primary is-block" type="button"></button>
-        <button id="removeAdsRestore" class="btn btn-quiet is-block" type="button">Kauf wiederherstellen</button>
+        <button id="removeAdsRestore" class="btn btn-quiet is-block" type="button" data-en="Restore purchase">Kauf wiederherstellen</button>
         <p id="removeAdsStatus" class="remove-ads-text" role="status"></p>
       </section>
-      <h2 class="section-title is-outside">Info</h2>
+      <h2 class="section-title is-outside" data-en="Info">Info</h2>
       <section class="card" id="infoList"></section>
-      <button id="adPrivacy" class="btn btn-quiet is-block" type="button" hidden>Werbe-Datenschutz</button>
-      <p class="disclaimer is-strong">Nur Schätzung. Kein Medizinprodukt, misst nicht den echten Blutalkohol. Niemals zur Entscheidung verwenden, ob du fährst. Im Zweifel: nicht fahren.</p>
-      <button id="settingsDone" class="btn btn-primary is-block" type="button">Fertig</button>
+      <button id="adPrivacy" class="btn btn-quiet is-block" type="button" hidden data-en="Ad privacy">Werbe-Datenschutz</button>
+      <p class="disclaimer is-strong" data-en="Only an estimate. Not a medical device, does not measure your actual blood alcohol. Never use it to decide whether to drive. If in doubt: don’t drive.">Nur Schätzung. Kein Medizinprodukt, misst nicht den echten Blutalkohol. Niemals zur Entscheidung verwenden, ob du fährst. Im Zweifel: nicht fahren.</p>
+      <button id="settingsDone" class="btn btn-primary is-block" type="button" data-en="Done">Fertig</button>
       <p id="version" class="version num"></p>
     </div>
   </div>
 
   <!-- First start -->
-  <div id="onboarding" class="cover ob" role="dialog" aria-modal="true" aria-label="Willkommen">
+  <div id="onboarding" class="cover ob" role="dialog" aria-modal="true" aria-label="Willkommen" data-en-label="Welcome">
     <div class="ob-scroll">
       <div class="ob-step" id="obStep1">
+        <button id="obLang" class="btn btn-quiet ob-lang" type="button"></button>
         <div class="ob-scene sky-ready"><div id="obPilot1" class="ob-pilot"></div></div>
-        <h1 id="obTitle1" class="ob-title" tabindex="-1">Hi, ich bin dein <span class="nowrap">Co-Pilot.</span></h1>
-        <p class="ob-text">Du notierst, was du trinkst. Ich schätze, wo dein Pegel steht und wann er voraussichtlich wieder bei 0,0&nbsp;‰ ist. Und ich erinnere dich ans Wasser.</p>
-        <label class="check"><input id="obAge" type="checkbox"><span class="check-box" aria-hidden="true"></span><span>Ich bin mindestens 18 Jahre alt.</span></label>
+        <h1 id="obTitle1" class="ob-title" tabindex="-1" data-en="Hi, I’m your <span class='nowrap'>co-pilot.</span>">Hi, ich bin dein <span class="nowrap">Co-Pilot.</span></h1>
+        <p class="ob-text" data-en="You log what you drink. I estimate your blood alcohol and when it should be back at 0.0&nbsp;‰. And I remind you to drink water.">Du notierst, was du trinkst. Ich schätze, wo dein Pegel steht und wann er voraussichtlich wieder bei 0,0&nbsp;‰ ist. Und ich erinnere dich ans Wasser.</p>
+        <label class="check"><input id="obAge" type="checkbox"><span class="check-box" aria-hidden="true"></span><span data-en="I am at least 18 years old.">Ich bin mindestens 18 Jahre alt.</span></label>
       </div>
       <div class="ob-step" id="obStep2" hidden>
         <div class="ob-scene sky-climbing"><div id="obPilot2" class="ob-pilot"></div></div>
-        <h1 id="obTitle2" class="ob-title" tabindex="-1">Kurz zu dir</h1>
-        <p class="ob-text">Damit die Schätzung zu dir passt. Bleibt alles auf deinem Gerät.</p>
+        <h1 id="obTitle2" class="ob-title" tabindex="-1" data-en="A bit about you">Kurz zu dir</h1>
+        <p class="ob-text" data-en="So the estimate fits you. It all stays on your device.">Damit die Schätzung zu dir passt. Bleibt alles auf deinem Gerät.</p>
         <div class="card controls" id="obBody"></div>
       </div>
       <div class="ob-step" id="obStep3" hidden>
         <div class="ob-scene sky-grounded"><div id="obPilot3" class="ob-pilot"></div></div>
-        <h1 id="obTitle3" class="ob-title" tabindex="-1">Dein Limit</h1>
-        <p class="ob-text">Ab hier sage ich Stopp. Freundlich, aber deutlich.</p>
-        <p class="disclaimer is-strong">Nur Schätzung. Kein Medizinprodukt, misst nicht den echten Blutalkohol. Niemals zur Entscheidung verwenden, ob du fährst. Im Zweifel: nicht fahren.</p>
+        <h1 id="obTitle3" class="ob-title" tabindex="-1" data-en="Your limit">Dein Limit</h1>
+        <p class="ob-text" data-en="From here on I say stop. Friendly, but clear.">Ab hier sage ich Stopp. Freundlich, aber deutlich.</p>
+        <p class="disclaimer is-strong" data-en="Only an estimate. Not a medical device, does not measure your actual blood alcohol. Never use it to decide whether to drive. If in doubt: don’t drive.">Nur Schätzung. Kein Medizinprodukt, misst nicht den echten Blutalkohol. Niemals zur Entscheidung verwenden, ob du fährst. Im Zweifel: nicht fahren.</p>
         <div class="card controls" id="obLimit"></div>
       </div>
     </div>
     <div class="ob-foot">
       <div class="ob-dots"><i id="obDot1"></i><i id="obDot2"></i><i id="obDot3"></i><span id="obCount" class="sr-only" role="status"></span></div>
       <div class="btn-row">
-        <button id="obBack" class="btn btn-quiet" type="button" hidden>Zurück</button>
-        <button id="obNext" class="btn btn-primary" type="button" disabled>Weiter</button>
+        <button id="obBack" class="btn btn-quiet" type="button" hidden data-en="Back">Zurück</button>
+        <button id="obNext" class="btn btn-primary" type="button" disabled data-en="Next">Weiter</button>
       </div>
     </div>
   </div>

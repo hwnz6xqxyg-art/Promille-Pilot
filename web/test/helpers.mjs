@@ -22,6 +22,12 @@ export async function bundle(entry, channel = 'stable', options = {}) {
   return result.outputFiles[0].text;
 }
 
+/** The tests run on a German device; `device()` changes that for modules loaded afterwards. */
+export function device(...languages) {
+  Object.defineProperty(globalThis, 'navigator', { value: { language: languages[0], languages }, configurable: true });
+}
+device('de-DE');
+
 let n = 0;
 export async function load(entry, channel) {
   const code = await bundle(entry, channel);

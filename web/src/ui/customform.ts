@@ -6,12 +6,13 @@
  * calls onDone(), which returns the sheet to its browse view. The Sheet owns the
  * open/close/swipe lifecycle — this panel only fills itself and mutates state.
  */
+import { tr } from '../lib/lang';
+import { drinkName, searchDrinks } from '../data/drinknames';
 import { CATALOG, type CatalogDrink } from '../data/catalog';
 import type { DrinkPreset } from '../data/presets';
 import type { Store } from '../state/store';
 import { qs, setText } from '../lib/dom';
-import { fmtN1, fmtDrinkDetail, fmtVol } from '../lib/format';
-import { search } from '../lib/search';
+import { fmtAbv, fmtDrinkDetail, fmtVol } from '../lib/format';
 import { ABV_MAX, ABV_MIN, stepAbv, stepVolume } from '../lib/steps';
 
 const EMOJIS = ['🍺', '🍷', '🍸', '🍹', '🥃', '🍾', '🥂', '🍶', '🧉', '🍻', '🌾', '🍋', '☕', '🥤', '🧃'];
@@ -85,7 +86,7 @@ export class CreatePanel {
   /** Blank form, or prefilled from a known drink or a search text. */
   loadNew(from: Partial<DrinkPreset> = {}): void {
     this.editingId = null;
-    this.fill('Eigener Drink', { e: EMOJIS[2], name: '', vol: 200, abv: 10, ...from });
+    this.fill(tr('Eigener Drink', 'Own drink'), { e: EMOJIS[2], name: '', vol: 200, abv: 10, ...from });
     // Prefilled values need no suggestion; a bare name does.
     if (from.vol === undefined) this.syncSuggestion();
   }
@@ -94,7 +95,7 @@ export class CreatePanel {
     const d = this.store.customDrinks.find((x) => x.id === id);
     if (!d) return;
     this.editingId = id;
-    this.fill('Eigenen Drink bearbeiten', d);
+    this.fill(tr('Eigenen Drink bearbeiten', 'Edit own drink'), d);
   }
 
   private fill(title: string, d: Pick<DrinkPreset, 'e' | 'name' | 'vol' | 'abv'>): void {
@@ -114,11 +115,11 @@ export class CreatePanel {
   /** Offer typical values as soon as the typed name matches a known drink. */
   private syncSuggestion(): void {
     const name = this.nameInput.value.trim();
-    const hit = name.length >= 3 ? search(name, CATALOG)[0] : undefined;
+    const hit = name.length >= 3 ? searchDrinks(name, CATALOG)[0] : undefined;
     const known = hit && hit.vol === this.vol && hit.abv === this.abv;
     this.suggestion = hit && !known ? hit : null;
     this.suggestBtn.hidden = !this.suggestion;
-    if (hit) setText(this.suggestBtn, `Typisch für ${hit.name}: ${fmtDrinkDetail(hit.vol, hit.abv)}. Übernehmen`);
+    if (hit) setText(this.suggestBtn, `${tr('Typisch für', 'Typical for')} ${drinkName(hit.name)}: ${fmtDrinkDetail(hit.vol, hit.abv)}. ${tr('Übernehmen', 'Use this')}`);
   }
 
   /** Takes amount, strength and symbol; the typed name stays the user's. */
@@ -170,7 +171,7 @@ export class CreatePanel {
 
   private syncSteppers(): void {
     setText(this.volLabel, fmtVol(this.vol));
-    setText(this.abvLabel, `${fmtN1(this.abv)} %`);
+    setText(this.abvLabel, fmtAbv(this.abv));
     this.volMinus.disabled = stepVolume(this.vol, -1) === this.vol;
     this.volPlus.disabled = stepVolume(this.vol, 1) === this.vol;
     this.abvMinus.disabled = this.abv <= ABV_MIN;

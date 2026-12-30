@@ -4,11 +4,12 @@
  * preset list. Every change is applied live (store.updateDrink → invalidate), so
  * the list and BAC behind the sheet update immediately; no Save/Cancel.
  */
+import { drinkName } from '../data/drinknames';
 import { PRESETS } from '../data/presets';
 import type { Store } from '../state/store';
 import { qs, setText } from '../lib/dom';
 import type { StoredDrink } from '../state/persistence';
-import { fmtClock, fmtDrinkDetail, fmtN1, fmtVol } from '../lib/format';
+import { fmtAbv, fmtClock, fmtDrinkDetail, fmtVol } from '../lib/format';
 import { ABV_MAX, ABV_MIN, clamp, stepAbv, stepVolume, TIME_STEP_MIN } from '../lib/steps';
 import { presetRow } from './presetRow';
 import { closeOverlay, openOverlay } from './overlay';
@@ -121,10 +122,10 @@ export class DrinkEditor {
     const d = this.current();
     if (!d) return false;
     setText(this.emoji, d.e);
-    setText(this.name, d.label);
+    setText(this.name, drinkName(d.label));
     setText(this.timeLabel, fmtClock(d.timestamp));
     setText(this.volLabel, fmtVol(d.volumeMl));
-    setText(this.abvLabel, `${fmtN1(d.abvPercent)} %`);
+    setText(this.abvLabel, fmtAbv(d.abvPercent));
     const now = Date.now();
     this.timeMinus.disabled = d.timestamp <= now - PAST_MAX_MS;
     this.timePlus.disabled = d.timestamp >= now + FUTURE_MAX_MS;

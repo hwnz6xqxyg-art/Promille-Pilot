@@ -1,8 +1,11 @@
-/** German number, time and date formatting. */
+/** Number, time and date formatting in the app's language. */
+import { LOCALE, tr } from './lang';
 import { ML_PER_FL_OZ, units } from './units';
 
-const nf2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const nf1 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nf1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+
+const CLOCK_12H = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric' }).resolvedOptions().hour12 === true;
 
 /** "0,52" (clamped at 0, always 2 decimals). */
 export function fmtP(v: number): string {
@@ -10,7 +13,7 @@ export function fmtP(v: number): string {
 }
 
 /** "0,7" — always one decimal, for factors and limits. */
-const nfDec = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nfDec = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export function fmtDec(v: number): string {
   return nfDec.format(v);
 }
@@ -31,7 +34,17 @@ export function fmtDrinkDetail(vol: number, abv: number): string {
   else if (vol >= 100 && vol % 100 === 0) volStr = `${fmtN1(vol / 1000)} l`;
   else if (vol < 100 && vol % 10 === 0) volStr = `${fmtN1(vol / 10)} cl`;
   else volStr = `${fmtN1(vol)} ml`;
-  return `${volStr} · ${fmtN1(abv)} %`;
+  return `${volStr} · ${fmtAbv(abv)}`;
+}
+
+/** "vor 30 min" / "30 min ago" */
+export function ago(ms: number): string {
+  return tr(`vor ${fmtDur(ms)}`, `${fmtDur(ms)} ago`);
+}
+
+/** "5,4 %" / "5.4%" */
+export function fmtAbv(abv: number): string {
+  return `${fmtN1(abv)}${tr(' %', '%')}`;
 }
 
 /** "500 ml" or "16,9 fl oz", for steppers and water. */
@@ -39,14 +52,19 @@ export function fmtVol(ml: number): string {
   return units() === 'us' ? `${fmtN1(ml / ML_PER_FL_OZ)} fl oz` : `${fmtN1(ml)} ml`;
 }
 
-/** "23:41" (24h). */
+/** "23:41"; English follows the region: "23:41" or "11:41 PM". */
 export function fmtClock(ms: number): string {
-  return new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  const hour = CLOCK_12H ? 'numeric' : '2-digit';
+  // No break between "11:41" and "PM" (some systems put a narrow space there).
+  return new Date(ms).toLocaleTimeString(LOCALE, { hour, minute: '2-digit' }).replace(/\s/g, '\u00a0');
 }
 
-/** "Sa., 12.07." — weekday + short date for the session history. */
+/** "Sa., 12.07." / "Sat, 12 Jul" — weekday + short date for the session history. */
 export function fmtDate(ms: number): string {
-  return new Date(ms).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+  return new Date(ms).toLocaleDateString(
+    LOCALE,
+    tr<Intl.DateTimeFormatOptions>({ weekday: 'short', day: '2-digit', month: '2-digit' }, { weekday: 'short', day: 'numeric', month: 'short' }),
+  );
 }
 
 /** "45 min" / "2 h" / "2 h 10 min" (clamped at 0). */
@@ -59,6 +77,8 @@ export function fmtDur(ms: number): string {
   return `${h} h ${mm} min`;
 }
 
+export const TOMORROW = tr('morgen', 'tomorrow');
+
 /** "morgen" / "übermorgen" / "Do." when `ms` falls on a later calendar day than `now`, else "". */
 export function fmtDayHint(ms: number, now: number): string {
   const day = (t: number) => {
@@ -67,12 +87,26 @@ export function fmtDayHint(ms: number, now: number): string {
   };
   const diff = day(ms) - day(now);
   if (diff <= 0) return '';
-  if (diff === 1) return 'morgen';
-  if (diff === 2) return 'übermorgen';
-  return new Date(ms).toLocaleDateString('de-DE', { weekday: 'long' });
+  if (diff === 1) return TOMORROW;
+  if (diff === 2) return tr('übermorgen', 'in 2 days');
+  return fmtWeekday(ms);
+}
+
+/** "Donnerstag" / "Thursday" */
+export function fmtWeekday(ms: number): string {
+  return new Date(ms).toLocaleDateString(LOCALE, { weekday: 'long' });
+}
+
+/** "20:15 Uhr" / "20:15" */
+export function fmtClockLong(ms: number): string {
+  return `${fmtClock(ms)}${tr(' Uhr', '')}`;
 }
 
 /** "1 Drink" / "3 Drinks" */
 export function count(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+export function fmtDrinks(n: number): string {
+  return count(n, tr('Drink', 'drink'), tr('Drinks', 'drinks'));
 }
