@@ -3,6 +3,7 @@
  * Key names come from storageKey(), so the beta never touches the live app's data.
  */
 import type { Units } from '../lib/units';
+import { US_DEVICE } from '../lib/lang';
 import type { Profile } from '../engine';
 import { BETA_CONSERVATIVE, LIMIT_GENERAL } from '../engine';
 import type { CustomDrink, DrinkPreset } from '../data/presets';
@@ -98,8 +99,11 @@ function write(key: string, value: unknown): void {
   }
 }
 
+/** Without a choice, new users on a US device start with US units; existing users keep metric. */
 export function loadUnits(): Units {
-  return read(KEY_UNITS) === 'us' ? 'us' : 'metric';
+  const saved = read(KEY_UNITS);
+  if (saved === null && US_DEVICE && !loadOnboarded()) return 'us';
+  return saved === 'us' ? 'us' : 'metric';
 }
 
 export function saveUnits(u: Units): void {

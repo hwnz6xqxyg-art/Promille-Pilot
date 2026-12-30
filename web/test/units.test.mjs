@@ -1,7 +1,7 @@
 /** Metric/US display of amounts: only what is shown changes, never what is stored. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fakeStorage, load } from './helpers.mjs';
+import { device, fakeStorage, load } from './helpers.mjs';
 
 const ENTRY = `export { Store } from './state/store'; export * from './lib/format'; export * from './lib/steps';
   export { PRESETS } from './data/presets';`;
@@ -56,4 +56,37 @@ test('US steps land on round ounces, every tap moves, both ends stop', async () 
   }
   assert.equal(m.stepVolume(m.VOL_MIN, -1), m.VOL_MIN);
   assert.equal(m.stepVolume(m.VOL_MAX, 1), m.VOL_MAX);
+});
+
+test('new users on a US device start in US units and keep them; everyone else stays metric', async () => {
+  const start = async (language, stored = {}) => {
+    device(language);
+    globalThis.localStorage = fakeStorage(stored);
+    const m = await load(ENTRY, 'stable');
+    return new m.Store(Date.now());
+  };
+  try {
+    const us = await start('en-US');
+    assert.equal(us.units, 'us');
+    us.finishOnboarding();
+    assert.equal((await start('en-US', Object.fromEntries(localStorage.map))).units, 'us');
+    for (const l of ['en-GB', 'de-DE', 'fr-FR']) assert.equal((await start(l)).units, 'metric', l);
+    // German chosen on a US phone, an existing user without a choice, and an explicit choice
+    assert.equal((await start('en-US', { 'pp.web.v1.lang': 'de' })).units, 'metric');
+    assert.equal((await start('en-US', { 'pp.web.v1.onboarded': '1' })).units, 'metric');
+    assert.equal((await start('en-US', { [KEY]: '"metric"' })).units, 'metric');
+  } finally {
+    device('de-DE');
+  }
+});
+
+test('weight and height entered in pounds and inches survive a reload unrounded', async () => {
+  globalThis.localStorage = fakeStorage();
+  const m = await load(ENTRY, 'stable');
+  const store = new m.Store(Date.now());
+  for (const [weightKg, heightCm] of [[89 * 0.45359237, 56 * 2.54], [352 * 0.45359237, 82 * 2.54]]) {
+    store.setProfile({ weightKg, heightCm });
+    const { profile } = new m.Store(Date.now());
+    assert.deepEqual([profile.weightKg, profile.heightCm], [weightKg, heightCm]);
+  }
 });

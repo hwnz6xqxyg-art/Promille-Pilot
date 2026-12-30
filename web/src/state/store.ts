@@ -123,7 +123,7 @@ export class Store {
     return units();
   }
 
-  /** Changes the display only; every stored amount stays in millilitres. */
+  /** Changes the display only; everything stored stays in ml, kg and cm. */
   setUnits(u: Units): void {
     useUnits(u);
     saveUnits(u);
@@ -402,6 +402,7 @@ export class Store {
     this.ageConfirmed = true;
     saveOnboarded();
     saveAgeConfirmed();
+    saveUnits(units()); // the starting units become this user's own
     saveProfile(this.profile); // persist even when the user accepted all defaults
     this.invalidate();
   }
