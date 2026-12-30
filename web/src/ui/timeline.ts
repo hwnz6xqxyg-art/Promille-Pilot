@@ -4,9 +4,10 @@
  * gesture. Range: the evening's first drink up to 12 h ahead. The past side scales so
  * ONE comfortable stroke (~200 px) reaches the first drink no matter how long ago it was.
  */
+import { tr } from '../lib/lang';
 import type { Store } from '../state/store';
 import { qs, setText } from '../lib/dom';
-import { fmtClock, fmtDayHint, fmtDur, fmtP } from '../lib/format';
+import { ago, fmtClockLong, fmtDayHint, fmtDur, fmtP } from '../lib/format';
 import { TIME_STEP_MIN } from '../lib/steps';
 
 export const MAX_SHIFT = 720;
@@ -94,9 +95,9 @@ export class Timeline {
     const sh = this.store.shiftMin;
     const live = Math.abs(sh) < 0.5;
     const day = fmtDayHint(effectiveNow, Date.now());
-    const rel = live ? 'jetzt' : sh > 0 ? `in ${fmtDur(sh * 60000)}` : `vor ${fmtDur(-sh * 60000)}`;
+    const rel = live ? tr('jetzt', 'now') : sh > 0 ? `in ${fmtDur(sh * 60000)}` : ago(-sh * 60000);
     setText(this.value, fmtP(bac));
-    setText(this.when, `${fmtClock(effectiveNow)} Uhr · ${day ? `${day}, ` : ''}${rel}`);
+    setText(this.when, `${fmtClockLong(effectiveNow)} · ${day ? `${day}, ` : ''}${rel}`);
     this.strip.style.backgroundPosition = `calc(50% + ${(-sh * (11 / 15)).toFixed(1)}px) 0`;
     this.reset.disabled = live;
     this.back.disabled = sh <= this.lowerBound();

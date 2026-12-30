@@ -2,6 +2,8 @@
  * "Jetzt": the live level with the co-pilot, his speech bubble (plus water hint), the
  * two forecast tiles and the quick-log row. Always shows the real present.
  */
+import { tr } from '../lib/lang';
+import { drinkName } from '../data/drinknames';
 import { assess, drinksSinceWater, waterNudgeDue, type Mood, type Status } from '../mood';
 import { FORECAST_THRESHOLDS, type ThresholdForecast } from '../engine';
 import { bubbleLine, nudgeLine, statusDetail, statusWord } from '../data/copy';
@@ -68,7 +70,7 @@ export class Now {
       const main = el('b', 'num');
       const sub = el('span', 'num');
       value.append(main, sub);
-      row.append(el('span', '', limit === 0 ? '0,0 ‰' : `unter ${fmtDec(limit)} ‰`), value);
+      row.append(el('span', '', limit === 0 ? `${fmtDec(0)} ‰` : `${tr('unter', 'below')} ${fmtDec(limit)} ‰`), value);
       this.fcRows.appendChild(row);
       this.rows.push({ main, sub });
     }
@@ -126,7 +128,7 @@ export class Now {
     if (s.limitForecast && s.soberForecast) {
       // With a limit of 0,0 both tiles would say the same: keep the one.
       this.limitTile.root.hidden = s.limit === 0;
-      setText(this.limitTile.label, `geschätzt unter ${fmtDec(s.limit)}\u00a0‰`);
+      setText(this.limitTile.label, `${tr('geschätzt unter', 'estimated below')} ${fmtDec(s.limit)}\u00a0‰`);
       this.fillTile(this.limitTile, s.limitForecast, now);
       this.fillTile(this.soberTile, s.soberForecast, now);
       s.forecasts.forEach((f, i) => this.fill(this.rows[i].main, this.rows[i].sub, f, now));
@@ -145,8 +147,8 @@ export class Now {
       setText(main, fmtClock(f.time));
       setText(sub, `${day ? `${day}, ` : ''}${`in ${fmtDur(f.time - now)}`.replace(/ /g, '\u00a0')}`);
     } else {
-      setText(main, f.alreadyBelow ? 'jetzt' : '–');
-      setText(sub, !f.alreadyBelow ? '' : f.limit === 0 ? 'laut Schätzung' : 'Restrisiko bleibt');
+      setText(main, f.alreadyBelow ? tr('jetzt', 'now') : '–');
+      setText(sub, !f.alreadyBelow ? '' : f.limit === 0 ? tr('laut Schätzung', 'by estimate') : tr('Restrisiko bleibt', 'some risk remains'));
     }
   }
 
@@ -210,14 +212,15 @@ export class Now {
 
     this.quick.replaceChildren(
       ...next.map((p) => {
+        const name = drinkName(p.name);
         const btn = el('button', 'quick-btn');
         btn.type = 'button';
         btn.dataset.press = 'button';
-        btn.setAttribute('aria-label', `${p.name}, ${fmtDrinkDetail(p.vol, p.abv)}, jetzt eintragen`);
-        if (p.name.length > 8) btn.classList.add('is-long');
+        btn.setAttribute('aria-label', `${name}, ${fmtDrinkDetail(p.vol, p.abv)}, ${tr('jetzt eintragen', 'log now')}`);
+        if (name.length > 8) btn.classList.add('is-long');
         btn.append(
           el('span', 'quick-emoji', p.e),
-          el('span', 'quick-name', p.name),
+          el('span', 'quick-name', name),
           // With the strength: an own "Bier" at 10 % must not look like the 5 % preset.
           el('span', 'quick-detail num', fmtDrinkDetail(p.vol, p.abv)),
         );

@@ -7,12 +7,13 @@
  * per-cluster future dimming and the aria label. Dragging the SVG scrubs time
  * absolutely (tap = jump), back to the first drink as well as into the future.
  */
+import { tr } from '../lib/lang';
 import type { Store } from '../state/store';
 import type { StoredDrink, StoredWater } from '../state/persistence';
 import { applicableLimit, simulate, type BacPoint, type Profile } from '../engine';
 import { qs, setText } from '../lib/dom';
 import { anchors, monotonePathD, sampleAt } from '../lib/curve';
-import { fmtClock, fmtDec, fmtP } from '../lib/format';
+import { fmtClock, fmtDec, fmtP, fmtWeekday } from '../lib/format';
 import { MAX_SHIFT, type ScrubHooks } from './timeline';
 
 // SVG user units; the viewBox is 370 × 272.
@@ -62,8 +63,6 @@ export function svgEl(tag: string, attrs: Record<string, string | number>, text?
   if (text !== undefined) n.textContent = text;
   return n;
 }
-
-const weekday = (d: Date): string => d.toLocaleDateString('de-DE', { weekday: 'long' });
 
 export class Chart {
   private body = qs<HTMLElement>('#chartBody');
@@ -230,7 +229,7 @@ export class Chart {
       const x = xOf(at.getTime(), g);
       nodes.push(svgEl('line', { x1: x.toFixed(1), x2: x.toFixed(1), y1: PADT, y2: BASE_Y, class: 'chart-grid' }));
       if (x < PADL + 4 || x > X_MAX - 4) continue;
-      nodes.push(svgEl('text', { x: x.toFixed(1), y: HOUR_Y, 'text-anchor': 'middle', class: 'chart-hour num' }, step < 24 ? fmtClock(at.getTime()) : weekday(at)));
+      nodes.push(svgEl('text', { x: x.toFixed(1), y: HOUR_Y, 'text-anchor': 'middle', class: 'chart-hour num' }, step < 24 ? fmtClock(at.getTime()) : fmtWeekday(at.getTime())));
     }
     this.hours.replaceChildren(...nodes);
   }
@@ -321,9 +320,9 @@ export class Chart {
 
     for (const c of this.clusters) c.g.classList.toggle('is-future', c.t > effectiveNow);
 
-    let aria = `Promilleverlauf: ${fmtP(bacNow)} ‰ um ${fmtClock(effectiveNow)}`;
+    let aria = `${tr('Promilleverlauf', 'Blood alcohol curve')}: ${fmtP(bacNow)} ‰ ${tr('um', 'at')} ${fmtClock(effectiveNow)}`;
     if (g.peakBac > 0.004 && isFinite(g.peakTime)) {
-      aria += `, Höchstwert ${fmtP(g.peakBac)} ‰ um ${fmtClock(g.peakTime)}`;
+      aria += `, ${tr('Höchstwert', 'peak')} ${fmtP(g.peakBac)} ‰ ${tr('um', 'at')} ${fmtClock(g.peakTime)}`;
     }
     if (aria !== this.lastAria) {
       this.lastAria = aria;

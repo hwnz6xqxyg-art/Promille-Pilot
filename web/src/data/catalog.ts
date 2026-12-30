@@ -8,17 +8,18 @@
  * Ice water changes amount and strength in opposite ways, so the alcohol, which is all
  * the estimate depends on, stays right. Where sources differ, the stronger value is used.
  */
+import { tr } from '../lib/lang';
 import { fmtDrinkDetail } from '../lib/format';
 import type { DrinkPreset } from './presets';
 
 export type Category = 'bier' | 'wein' | 'cocktail' | 'longdrink' | 'shot';
 
 export const CATEGORIES: Array<{ id: Category; label: string }> = [
-  { id: 'bier', label: 'Bier' },
-  { id: 'wein', label: 'Wein & Sekt' },
+  { id: 'bier', label: tr('Bier', 'Beer') },
+  { id: 'wein', label: tr('Wein & Sekt', 'Wine & bubbly') },
   { id: 'cocktail', label: 'Cocktails' },
-  { id: 'longdrink', label: 'Longdrinks' },
-  { id: 'shot', label: 'Shots & Likör' },
+  { id: 'longdrink', label: tr('Longdrinks', 'Long drinks') },
+  { id: 'shot', label: tr('Shots & Likör', 'Shots & liqueurs') },
 ];
 
 export interface CatalogDrink extends DrinkPreset {

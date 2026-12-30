@@ -3,12 +3,14 @@
  * Live evening: relative to the real clock ("vor 30 min"). Past evening being edited:
  * starts at that evening's last drink and shows clock times.
  */
+import { tr } from '../lib/lang';
+import { drinkName, searchDrinks } from '../data/drinknames';
 import { PRESETS, type DrinkPreset } from '../data/presets';
 import { CATALOG, CATEGORIES, type Category } from '../data/catalog';
 import { WATER_ML, type Store } from '../state/store';
 import { el, qs, setText } from '../lib/dom';
-import { fmtClock, fmtDrinkDetail, fmtDur } from '../lib/format';
-import { score, search } from '../lib/search';
+import { ago, count, fmtClockLong, fmtDrinkDetail, fmtDur } from '../lib/format';
+import { score } from '../lib/search';
 import { clamp, TIME_STEP_MIN } from '../lib/steps';
 import { attachSwipeToDismiss } from './sheetSwipe';
 import { CreatePanel } from './customform';
@@ -20,7 +22,10 @@ import { closeOverlay, openOverlay } from './overlay';
 const PAST_MAX_MIN = 600;
 const FUTURE_MAX_MIN = 180;
 
-const HINT = 'Typische Werte. Jede Bar mixt anders: Mit dem Stift passt du Menge und Stärke an.';
+const HINT = tr(
+  'Typische Werte. Jede Bar mixt anders: Mit dem Stift passt du Menge und Stärke an.',
+  'Typical values. Every bar mixes differently: use the pencil to adjust amount and strength.',
+);
 
 export interface SheetActions {
   addDrink(p: DrinkPreset, timestamp: number): void;
@@ -107,9 +112,9 @@ export class Sheet {
     const wrap = el('div', 'preset-row');
     const adjust = el('button', 'preset-edit');
     adjust.type = 'button';
-    adjust.setAttribute('aria-label', `Anpassen und als eigenen Drink speichern: ${p.name}, ${fmtDrinkDetail(p.vol, p.abv)}`);
+    adjust.setAttribute('aria-label', `${tr('Anpassen und als eigenen Drink speichern', 'Adjust and save as own drink')}: ${drinkName(p.name)}, ${fmtDrinkDetail(p.vol, p.abv)}`);
     adjust.innerHTML = ICON_EDIT;
-    adjust.addEventListener('click', () => this.showCreate(() => this.create.loadNew(p)));
+    adjust.addEventListener('click', () => this.showCreate(() => this.create.loadNew({ ...p, name: drinkName(p.name) })));
     wrap.append(presetRow(p, () => this.pick((t) => this.actions.addDrink(p, t))), adjust);
     return wrap;
   }
@@ -150,18 +155,18 @@ export class Sheet {
     };
 
     const water = plus(
-      presetRow({ e: '💧', name: 'Wasser', vol: WATER_ML }, () => this.pick((t) => this.actions.addWater(t))),
+      presetRow({ e: '💧', name: tr('Wasser', 'Water'), vol: WATER_ML }, () => this.pick((t) => this.actions.addWater(t))),
     );
     const waterBox = el('div', 'preset-group is-water');
     waterBox.append(water);
-    if (!query || score(query, { name: 'Wasser', alias: 'water' }) !== null) this.presetList.append(waterBox);
+    if (!query || score(query, { name: 'Wasser', alias: 'water h2o' }) !== null) this.presetList.append(waterBox);
 
-    const ownDrinks = query ? search(query, this.store.customDrinks) : this.store.customDrinks;
+    const ownDrinks = query ? searchDrinks(query, this.store.customDrinks) : this.store.customDrinks;
     const own = ownDrinks.map((c) => {
       const wrap = el('div', 'preset-row');
       const edit = el('button', 'preset-edit');
       edit.type = 'button';
-      edit.setAttribute('aria-label', `Eigenen Drink bearbeiten: ${c.name}`);
+      edit.setAttribute('aria-label', `${tr('Eigenen Drink bearbeiten', 'Edit own drink')}: ${drinkName(c.name)}`);
       edit.innerHTML = ICON_EDIT;
       edit.addEventListener('click', () => this.showCreate(() => this.create.loadEdit(c.id)));
       wrap.append(
@@ -174,20 +179,20 @@ export class Sheet {
     });
     const create = el('button', 'preset-create');
     create.type = 'button';
-    create.innerHTML = `${ICON_PLUS}<span>Eigenen Drink anlegen</span>`;
+    create.innerHTML = `${ICON_PLUS}<span>${tr('Eigenen Drink anlegen', 'Create own drink')}</span>`;
     create.addEventListener('click', () => this.showCreate(() => this.create.loadNew({ name: query })));
 
     if (query) {
       // PRESETS hold the generic names ("Bier", "Longdrink") that the list spells out by kind.
-      const found = search(query, [...PRESETS, ...CATALOG]);
+      const found = searchDrinks<DrinkPreset>(query, [...PRESETS, ...CATALOG]);
       const total = own.length + found.length;
-      setText(this.status, total === 0 ? 'Nichts gefunden' : total === 1 ? '1 Treffer' : `${total} Treffer`);
-      if (own.length) this.group('Eigene Drinks', own);
+      setText(this.status, total === 0 ? tr('Nichts gefunden', 'Nothing found') : count(total, tr('Treffer', 'result'), tr('Treffer', 'results')));
+      if (own.length) this.group(tr('Eigene Drinks', 'Own drinks'), own);
       if (found.length) {
-        this.group('Gefunden', found.map((d) => this.catalogRow(d)));
+        this.group(tr('Gefunden', 'Found'), found.map((d) => this.catalogRow(d)));
         this.presetList.append(el('p', 'list-hint', HINT));
       } else if (!own.length) {
-        this.presetList.append(el('p', 'list-hint', 'Den kennt der Pilot noch nicht. Leg ihn an, dann merkt er ihn sich.'));
+        this.presetList.append(el('p', 'list-hint', tr('Den kennt der Pilot noch nicht. Leg ihn an, dann merkt er ihn sich.', 'The pilot doesn’t know that one yet. Create it and he’ll remember.')));
       }
       const box = el('div', 'preset-group');
       box.append(create);
@@ -196,7 +201,7 @@ export class Sheet {
     }
 
     this.group('Drinks', PRESETS.map((p) => plus(presetRow(p, () => this.pick((t) => this.actions.addDrink(p, t))))));
-    this.group('Eigene Drinks', [...own, create]);
+    this.group(tr('Eigene Drinks', 'Own drinks'), [...own, create]);
   }
 
   /** Swap this sheet to the create/edit form view. */
@@ -218,8 +223,8 @@ export class Sheet {
   private setAgo(v: number): void {
     const m = clamp(v, -FUTURE_MAX_MIN, PAST_MAX_MIN);
     this.ago = m;
-    if (this.store.editingPast) setText(this.agoLabel, `${fmtClock(this.timestamp())} Uhr`);
-    else setText(this.agoLabel, m === 0 ? 'jetzt' : m > 0 ? `vor ${fmtDur(m * 60000)}` : `in ${fmtDur(-m * 60000)}`);
+    if (this.store.editingPast) setText(this.agoLabel, fmtClockLong(this.timestamp()));
+    else setText(this.agoLabel, m === 0 ? tr('jetzt', 'now') : m > 0 ? ago(m * 60000) : `in ${fmtDur(-m * 60000)}`);
     this.agoMinus.disabled = m === PAST_MAX_MIN;
     this.agoPlus.disabled = m === -FUTURE_MAX_MIN;
   }

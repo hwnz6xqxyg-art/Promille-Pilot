@@ -3,6 +3,7 @@
  * markup into a container, writes through to the store on every change and follows
  * the store, so two instances never disagree.
  */
+import { LANG, saveLang, tr, type Lang } from '../lib/lang';
 import type { Sex } from '../engine';
 import type { Units } from '../lib/units';
 import type { Store } from '../state/store';
@@ -22,28 +23,37 @@ interface SliderCfg {
 /** Weight, height, sex. */
 export function bodyControls(root: HTMLElement, store: Store): void {
   slider(root, store, {
-    label: 'Gewicht', unit: 'kg', min: 40, max: 160,
+    label: tr('Gewicht', 'Weight'), unit: 'kg', min: 40, max: 160,
     get: () => store.profile.weightKg,
     set: (weightKg) => store.setProfile({ weightKg }),
   });
   slider(root, store, {
-    label: 'Größe', unit: 'cm', min: 140, max: 210,
+    label: tr('Größe', 'Height'), unit: 'cm', min: 140, max: 210,
     get: () => store.profile.heightCm ?? 180,
     set: (heightCm) => store.setProfile({ heightCm }),
   });
-  segment(root, store, 'Geschlecht (biologisch)', [['male', 'Männlich'], ['female', 'Weiblich']],
+  segment(root, store, tr('Geschlecht (biologisch)', 'Sex (biological)'), [['male', tr('Männlich', 'Male')], ['female', tr('Weiblich', 'Female')]],
     () => store.profile.sex, (v) => store.setProfile({ sex: v as Sex }));
 }
 
 /** Display of amounts; weight and height stay metric. */
 export function unitControls(root: HTMLElement, store: Store): void {
-  segment(root, store, 'Mengen anzeigen in', [['metric', 'Liter, ml'], ['us', 'US (fl oz)']],
+  segment(root, store, tr('Mengen anzeigen in', 'Show amounts in'), [['metric', tr('Liter, ml', 'Litres, ml')], ['us', 'US (fl oz)']],
     () => store.units, (v) => store.setUnits(v as Units));
+}
+
+/** The switch reloads the page, which rebuilds every text in the new language. */
+export function langControls(root: HTMLElement, store: Store, beforeReload: () => void): void {
+  segment(root, store, 'Sprache / Language', [['de', 'Deutsch'], ['en', 'English']], () => LANG, (v) => {
+    if (v === LANG || !saveLang(v as Lang)) return;
+    beforeReload();
+    window.location.reload();
+  });
 }
 
 /** Personal limit and the novice switch that overrides it. */
 export function limitControls(root: HTMLElement, store: Store): void {
-  const block = segment(root, store, 'Dein Limit', [0, 0.3, 0.5].map((v) => [String(v), `${fmtDec(v)} ‰`]),
+  const block = segment(root, store, tr('Dein Limit', 'Your limit'), [0, 0.3, 0.5].map((v) => [String(v), `${fmtDec(v)} ‰`]),
     () => String(store.profile.targetLimitPromille),
     (v) => store.setProfile({ targetLimitPromille: Number(v) }));
 
@@ -51,7 +61,7 @@ export function limitControls(root: HTMLElement, store: Store): void {
   row.type = 'button';
   row.setAttribute('role', 'switch');
   const text = el('span', 'switch-text');
-  text.append(el('span', 'row-title', 'Probezeit oder unter 21'), el('span', 'row-detail', 'Dann gilt für dich immer 0,0\u00a0‰.'));
+  text.append(el('span', 'row-title', tr('Probezeit oder unter 21', 'New driver or under 21')), el('span', 'row-detail', tr('Dann gilt für dich immer 0,0\u00a0‰.', 'In Germany the limit is then always 0.0\u00a0‰.')));
   row.append(text, el('span', 'switch'));
   row.addEventListener('click', () => store.setProfile({ isNovice: !store.profile.isNovice }));
   root.append(row);
@@ -136,7 +146,7 @@ function slider(root: HTMLElement, store: Store, cfg: SliderCfg): void {
     return b;
   };
   const row = el('div', 'slider-row');
-  row.append(nudge(-1, `${cfg.label}: 1 ${cfg.unit} weniger`, '−'), track, nudge(1, `${cfg.label}: 1 ${cfg.unit} mehr`, '+'));
+  row.append(nudge(-1, `${cfg.label}: 1 ${cfg.unit} ${tr('weniger', 'less')}`, '−'), track, nudge(1, `${cfg.label}: 1 ${cfg.unit} ${tr('mehr', 'more')}`, '+'));
   block.append(head, row);
   root.append(block);
 

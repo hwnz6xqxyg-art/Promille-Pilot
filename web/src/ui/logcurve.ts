@@ -2,11 +2,12 @@
  * The logbook's curve. Drag or tap to choose a moment and see its time, the estimated
  * level and what was logged then. It sticks to the entries; arrow keys go through them.
  */
+import { tr } from '../lib/lang';
 import { simulate, type BacPoint, type Profile } from '../engine';
 import type { DrinkSession } from '../state/persistence';
 import { anchors, monotonePathD, sampleAt } from '../lib/curve';
 import { qs, setText } from '../lib/dom';
-import { fmtClock, fmtP } from '../lib/format';
+import { fmtClock, fmtClockLong, fmtP } from '../lib/format';
 import { groupStops, magnet, stepStop, type Moment, type Stop } from '../lib/moments';
 import * as haptics from '../platform/haptics';
 import { svgEl } from './chart';
@@ -108,8 +109,8 @@ export class LogCurve {
     this.svg.setAttribute('aria-valuemax', String(this.stops.length));
     this.at = { t: this.stops[0].t, index: 0 };
     this.place();
-    setText(this.when, 'Was gab’s wann?');
-    setText(this.what, 'Zieh mit dem Finger über die Kurve.');
+    setText(this.when, tr('Was gab’s wann?', 'What did you have when?'));
+    setText(this.what, tr('Zieh mit dem Finger über die Kurve.', 'Drag your finger across the curve.'));
     this.cursor.toggleAttribute('hidden', true);
   }
 
@@ -163,8 +164,8 @@ export class LogCurve {
     this.dot.setAttribute('cx', x);
     this.dot.setAttribute('cy', this.y(sampleAt(this.points, t)).toFixed(1));
     const stop = this.stops[index];
-    const text = `${stop.t === t ? '' : 'zuletzt '}${describe(stop.items, stop.t !== t)}`;
-    const when = `${fmtClock(t)} Uhr · geschätzt ${fmtP(sampleAt(this.points, t))} ‰`;
+    const text = `${stop.t === t ? '' : tr('zuletzt ', 'last: ')}${describe(stop.items, stop.t !== t)}`;
+    const when = `${fmtClockLong(t)} · ${tr('geschätzt', 'estimated')} ${fmtP(sampleAt(this.points, t))} ‰`;
     setText(this.when, when);
     setText(this.what, text);
     this.svg.setAttribute('aria-valuenow', String(index + 1));

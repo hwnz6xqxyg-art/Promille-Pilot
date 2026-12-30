@@ -3,12 +3,27 @@ import type { Store } from '../state/store';
 import { INFO, type InfoSection } from '../data/info';
 import { ads } from '../platform/ads';
 import { purchases } from '../platform/purchases';
-import { CHANNEL, VERSION } from '../platform/channel';
+import { CHANNEL, storageKey, VERSION } from '../platform/channel';
 import { el, qs, setText } from '../lib/dom';
 import { ICON_CHEVRON } from './icons';
 import { RemoveAds } from './removeAds';
 import { closeOverlay, openOverlay } from './overlay';
-import { bodyControls, limitControls, unitControls } from './profile';
+import { bodyControls, langControls, limitControls, unitControls } from './profile';
+
+/** Set while the page reloads for a new language, so the user lands where they were. */
+const REOPEN = storageKey('reopenSettings');
+
+/** Sets or takes back the flag; returns whether it was set before. */
+function remember(on: boolean): boolean {
+  try {
+    const was = sessionStorage.getItem(REOPEN) !== null;
+    if (on) sessionStorage.setItem(REOPEN, '1');
+    else sessionStorage.removeItem(REOPEN);
+    return was;
+  } catch {
+    return false; // storage blocked: the page then simply starts on "Jetzt"
+  }
+}
 
 export class Settings {
   private cover = qs<HTMLElement>('#settings');
@@ -20,12 +35,17 @@ export class Settings {
     bodyControls(qs('#setBody'), store);
     limitControls(qs('#setLimit'), store);
     unitControls(qs('#setUnits'), store);
+    langControls(qs('#setLang'), store, () => remember(true));
     qs('#infoList').append(...INFO.map(infoRow));
     setText(qs('#version'), `Promille-Pilot ${VERSION}${CHANNEL === 'beta' ? ' Beta' : ''}`);
     this.adPrivacy.addEventListener('click', () => void ads.openPrivacyOptions());
     qs('#settingsBtn').addEventListener('click', () => this.open());
     qs('#settingsClose').addEventListener('click', () => this.close());
     qs('#settingsDone').addEventListener('click', () => this.close());
+    if (remember(false)) {
+      this.open();
+      this.cover.scrollTop = this.cover.scrollHeight; // back to where the language was switched
+    }
   }
 
   private open(): void {

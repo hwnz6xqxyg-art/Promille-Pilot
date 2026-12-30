@@ -2,6 +2,7 @@
  * First start: hello + age confirmation, body, limit + disclaimer. Three steps, no skipping.
  * People set up by v1, which never asked for their age, get only the first step, once.
  */
+import { saveLang, tr, type Lang } from '../lib/lang';
 import type { Store } from '../state/store';
 import { qs, setText } from '../lib/dom';
 import { closeOverlay, openOverlay } from './overlay';
@@ -32,6 +33,12 @@ export class Onboarding {
     qs('#obPilot3').innerHTML = pilotSvg('grounded');
     bodyControls(qs('#obBody'), store);
     limitControls(qs('#obLimit'), store);
+    const langBtn = qs<HTMLButtonElement>('#obLang');
+    langBtn.textContent = tr('English', 'Deutsch'); // the other language, in its own words
+    langBtn.lang = tr('en', 'de');
+    langBtn.addEventListener('click', () => {
+      if (saveLang(tr<Lang>('en', 'de'))) window.location.reload();
+    });
     this.age.addEventListener('change', () => this.sync());
     this.back.addEventListener('click', () => this.go(this.step - 1));
     this.next.addEventListener('click', () => {
@@ -58,10 +65,10 @@ export class Onboarding {
       qs<HTMLElement>(`#obStep${i}`).hidden = i !== this.step;
       qs(`#obDot${i}`).classList.toggle('is-on', i <= this.step);
     }
-    setText(qs('#obCount'), `Schritt ${this.step} von ${STEPS}`);
+    setText(qs('#obCount'), `${tr('Schritt', 'Step')} ${this.step} ${tr('von', 'of')} ${STEPS}`);
     this.back.hidden = this.step === 1;
     this.next.disabled = !this.age.checked;
-    setText(this.next, this.step === STEPS ? 'Verstanden' : 'Weiter');
+    setText(this.next, this.step === STEPS ? tr('Verstanden', 'Got it') : tr('Weiter', 'Next'));
   }
 
   private finish(): void {

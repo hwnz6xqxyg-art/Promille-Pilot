@@ -2,6 +2,7 @@
  * Web ads: a clearly labelled placeholder where the iOS banner will sit. No ad
  * SDK, no network request. The native build swaps this module for ads.native.ts.
  */
+import { tr } from '../lib/lang';
 import { AD_GAP_PX, type AdHost } from './ad-host';
 
 export type { AdHost };
@@ -29,9 +30,9 @@ export const ads: AdHost = {
       const box = document.createElement('div');
       box.className = 'ad-placeholder';
       const label = document.createElement('b');
-      label.textContent = 'Anzeige · Beispiel';
+      label.textContent = tr('Anzeige · Beispiel', 'Ad · example');
       const text = document.createElement('span');
-      text.textContent = 'Hier erscheint später Werbung';
+      text.textContent = tr('Hier erscheint später Werbung', 'Ads will appear here later');
       box.append(label, text);
       slot.appendChild(box);
     }

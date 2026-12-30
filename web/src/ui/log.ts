@@ -3,6 +3,8 @@
  * the live evening and on "Rückblick" while a past one is being edited. Every action
  * has a visible button; swiping a row left is only the shortcut.
  */
+import { tr } from '../lib/lang';
+import { drinkName } from '../data/drinknames';
 import type { Store } from '../state/store';
 import type { StoredDrink, StoredWater } from '../state/persistence';
 import { el } from '../lib/dom';
@@ -48,12 +50,13 @@ export class LogList {
 
   private drinkRow(d: StoredDrink): HTMLElement {
     const when = fmtClock(d.timestamp);
-    const edit = this.blob('is-edit', ICON_EDIT, `Bearbeiten: ${d.label}, ${when}`, () => this.actions.editDrink(d.id));
-    const del = this.blob('is-delete', ICON_TRASH, `Löschen: ${d.label}, ${when}`, () => this.actions.deleteDrink(d.id));
+    const name = drinkName(d.label);
+    const edit = this.blob('is-edit', ICON_EDIT, `${tr('Bearbeiten', 'Edit')}: ${name}, ${when}`, () => this.actions.editDrink(d.id));
+    const del = this.blob('is-delete', ICON_TRASH, `${tr('Löschen', 'Delete')}: ${name}, ${when}`, () => this.actions.deleteDrink(d.id));
     const main = el('button', 'log-main');
     main.type = 'button';
-    main.setAttribute('aria-label', `${d.label}, ${fmtDrinkDetail(d.volumeMl, d.abvPercent)}, ${when}. Bearbeiten`);
-    main.append(this.text(d.e, d.label, fmtDrinkDetail(d.volumeMl, d.abvPercent)), el('span', 'log-time num', when));
+    main.setAttribute('aria-label', `${name}, ${fmtDrinkDetail(d.volumeMl, d.abvPercent)}, ${when}. ${tr('Bearbeiten', 'Edit')}`);
+    main.append(this.text(d.e, name, fmtDrinkDetail(d.volumeMl, d.abvPercent)), el('span', 'log-time num', when));
     main.insertAdjacentHTML('beforeend', `<span class="log-act">${ICON_EDIT}</span>`);
     main.addEventListener('click', () => this.actions.editDrink(d.id));
     return this.row([main], [edit, del]);
@@ -61,9 +64,9 @@ export class LogList {
 
   private waterRow(w: StoredWater): HTMLElement {
     const when = fmtClock(w.timestamp);
-    const label = `Löschen: Wasser, ${when}`;
+    const label = `${tr('Löschen: Wasser', 'Delete: water')}, ${when}`;
     const main = el('div', 'log-main');
-    main.append(this.text('💧', 'Wasser', fmtVol(w.volumeMl)), el('span', 'log-time num', when));
+    main.append(this.text('💧', tr('Wasser', 'Water'), fmtVol(w.volumeMl)), el('span', 'log-time num', when));
     const trash = el('button', 'log-act is-button');
     trash.type = 'button';
     trash.innerHTML = ICON_TRASH;

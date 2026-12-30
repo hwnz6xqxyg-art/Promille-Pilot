@@ -517,9 +517,10 @@ button.log-main:active { background: var(--fill); }
 
 .ob { display: flex; flex-direction: column; overflow: hidden; }
 .ob-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.ob-step { display: flex; flex-direction: column; gap: 12px; max-width: 480px; margin: 0 auto; padding: 0 20px 20px; animation: pp-fade 0.35s ease; }
+.ob-step { position: relative; display: flex; flex-direction: column; gap: 12px; max-width: 480px; margin: 0 auto; padding: 0 20px 20px; animation: pp-fade 0.35s ease; }
 .ob-scene { position: relative; margin: 0 -20px; padding-top: var(--safe-top); overflow: hidden; }
 .ob-scene::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -34px; height: 60px; border-radius: 50%; background: var(--bg); }
+.ob-lang { position: absolute; z-index: 1; top: calc(var(--safe-top) + 10px); right: 16px; min-height: 44px; padding: 0 14px; }
 .ob-pilot { width: 150px; margin: 14px auto 0; }
 #obStep1 .ob-pilot { width: min(62vw, 260px); margin-top: 34px; }
 .ob-title { font-size: 28px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.15; }
@@ -592,4 +593,11 @@ button.log-main:active { background: var(--fill); }
   *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   * { animation: none !important; }
   .toast.is-open i { transform: scaleX(0); }
+}
+
+/* Smallest phones: "12:05 AM" needs more room than "00:05". */
+@media (max-width: 360px) {
+  html[lang="en"] .logbook-route b { font-size: 25px; }
+  html[lang="en"] .entry { gap: 6px; }
+  html[lang="en"] .entry-detail, html[lang="en"] .entry-time { font-size: 13px; }
 }
