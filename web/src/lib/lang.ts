@@ -25,6 +25,9 @@ export const LANG: Lang = detect();
 export const LOCALE: string =
   LANG === 'de' ? 'de-DE' : [navigator.language, ...(navigator.languages ?? [])].find((l) => /^en-/i.test(l)) ?? 'en-GB';
 
+/** A device set to US English, with the app in English. */
+export const US_DEVICE: boolean = LANG === 'en' && /^en-US\b/i.test(navigator.language);
+
 /** The text in the app's language. Both versions stand side by side so neither is forgotten. */
 export function tr<T>(de: T, en: T): T {
   return LANG === 'de' ? de : en;
